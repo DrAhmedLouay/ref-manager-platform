@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react'
-import { Plus, Search, Trash2, Edit3, Upload, FileText, Quote, Save, Download, Folder, File, ChevronRight, ChevronLeft, X, Link, Filter, RefreshCw, Copy, Check, Eye, Paperclip, MoreVertical, Settings, Tags, Library, Citation, Import, Export, Star, Home, Archive, AlertCircle, HelpCircle, LayoutDashboard, List, Grid, SortAsc, SortDesc, ChevronDown, ChevronUp, Database, Zap } from 'lucide-react'
+import { Plus, Search, Trash2, Edit3, Upload, FileText, Quote, Save, Download, Folder, File, ChevronRight, ChevronLeft, X, Link, Filter, RefreshCw, Copy, Check, Eye, Paperclip, MoreVertical, Settings, Tags, Library, Star, Home, Archive, AlertCircle, HelpCircle, LayoutDashboard, List, Grid, SortAsc, SortDesc, ChevronDown, ChevronUp, Database, Zap } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { clsx } from 'clsx'
 import { twMerge } from 'tailwind-merge'
@@ -9,12 +9,6 @@ import {
   groupsApi,
   citationsApi,
   importExportApi,
-  Reference,
-  Group,
-  CitationStyle,
-  Author,
-  CitationResponse,
-  ImportPreview,
 } from './api'
 
 const cn = (...inputs: any[]) => twMerge(clsx(inputs))
