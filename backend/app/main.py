@@ -261,12 +261,18 @@ def api_export_ris(db: Session = Depends(get_db)):
         lines.append(f"TI  - {r.title}")
         if r.authors:
             try:
-                authors = json.loads(r.authors)
+                authors_raw = r.authors
+                if isinstance(authors_raw, list):
+                    authors = authors_raw
+                elif isinstance(authors_raw, str):
+                    authors = json.loads(authors_raw) if authors_raw.strip() else []
+                else:
+                    authors = []
                 if authors:
                     # Format: Last First (Arabic) or Last, First (Western)
                     for a in authors:
-                        last = a.get("last") or ""
-                        first = a.get("first") or ""
+                        last = a.get("last") if isinstance(a, dict) else ""
+                        first = a.get("first") if isinstance(a, dict) else ""
                         if last and first:
                             name = f"{last} {first}"
                         elif last:
@@ -313,12 +319,18 @@ def api_export_bibtex(db: Session = Depends(get_db)):
         entries.append(f"  title = {{{r.title}}}")
         if r.authors:
             try:
-                authors = json.loads(r.authors)
+                authors_raw = r.authors
+                if isinstance(authors_raw, list):
+                    authors = authors_raw
+                elif isinstance(authors_raw, str):
+                    authors = json.loads(authors_raw) if authors_raw.strip() else []
+                else:
+                    authors = []
                 names = []
                 for a in authors:
-                    last = a.get("last") or ""
-                    first = a.get("first") or ""
-                    full = a.get("full") or ""
+                    last = a.get("last") if isinstance(a, dict) else ""
+                    first = a.get("first") if isinstance(a, dict) else ""
+                    full = a.get("full") if isinstance(a, dict) else ""
                     name = full or (f"{last} {first}".strip() if last and first else (last or first or full))
                     if name:
                         names.append(f"{{{name}}}")
