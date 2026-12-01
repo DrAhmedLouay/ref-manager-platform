@@ -1,0 +1,10 @@
+fastapi==0.115.0
+uvicorn==0.32.0
+sqlalchemy==2.0.36
+python-multipart==0.0.9
+pydantic==2.9.2
+pybtex==0.24.0
+python-dateutil==2.9.0.post0
+alembic==1.13.1
+aiofiles==23.2.1
+pyyaml==6.0.2
