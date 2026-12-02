@@ -1,5 +1,7 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react'
-import { Plus, Search, Trash2, Edit3, Upload, FileText, Quote, Save, Download, Folder, File, ChevronRight, ChevronLeft, X, Link, Filter, RefreshCw, Copy, Check, Eye, Paperclip, MoreVertical, Settings, Tags, Library, Star, Home, Archive, AlertCircle, HelpCircle, LayoutDashboard, List, Grid, SortAsc, SortDesc, ChevronDown, ChevronUp, Database, Zap } from 'lucide-react'
+import {
+  Plus, Search, Trash2, Edit3, Upload, FileText, Quote, Save, Download, Folder, File, ChevronRight, ChevronLeft, X, Link, Filter, RefreshCw, Copy, Check, Eye, Paperclip, MoreVertical, Settings, Tags, Library, Star, Home, Archive, AlertCircle, HelpCircle, LayoutDashboard, List, Grid, SortAsc, SortDesc, ChevronDown, ChevronUp, Database, Zap, Calendar, Book, Users, GraduationCap, Globe, Award, Video, ExternalLink
+} from 'lucide-react'
 import toast from 'react-hot-toast'
 import { clsx } from 'clsx'
 import { twMerge } from 'tailwind-merge'
@@ -579,7 +581,7 @@ function ReferenceTable({
         {refs.map(ref => (
           <ReferenceCard 
             key={ref.id} 
-            ref={ref} 
+            reference={ref}
             selected={selectedIds.has(ref.id)}
             onSelect={() => onSelect(ref.id)}
             onClick={() => onRowClick(ref)}
@@ -692,7 +694,7 @@ function ReferenceTable({
 }
 
 function ReferenceCard({ 
-  ref, 
+  reference, 
   selected, 
   onSelect, 
   onClick, 
@@ -701,7 +703,7 @@ function ReferenceCard({
   onFileUpload,
   formatAuthor,
 }: {
-  ref: Reference;
+  reference: Reference;
   selected: boolean;
   onSelect: () => void;
   onClick: () => void;
@@ -719,7 +721,7 @@ function ReferenceCard({
       onClick={onClick}
     >
       <div className="flex justify-between items-start mb-3">
-        <Badge variant="blue" className="text-xs">{REF_TYPES.find(t => t.key === ref.ref_type)?.name || ref.ref_type}</Badge>
+        <Badge variant="blue" className="text-xs">{REF_TYPES.find(t => t.key === reference.ref_type)?.name || reference.ref_type}</Badge>
         <div className="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
           <IconButton onClick={e => { e.stopPropagation(); onEdit() }} title="تعديل" size="sm">
             <Edit3 className="w-3.5 h-3.5" />
@@ -730,20 +732,20 @@ function ReferenceCard({
         </div>
       </div>
       
-      <h4 className="font-medium text-gray-900 mb-2 line-clamp-2 flex-1">{ref.title}</h4>
+      <h4 className="font-medium text-gray-900 mb-2 line-clamp-2 flex-1">{reference.title}</h4>
       
-      <div className="text-sm text-gray-600 mb-2">{formatAuthor(ref)}</div>
+      <div className="text-sm text-gray-600 mb-2">{formatAuthor(reference)}</div>
       
       <div className="flex flex-wrap gap-2 text-xs text-gray-500 mb-3">
-        {ref.year && <span className="flex items-center gap-1"><Calendar className="w-3 h-3" />{ref.year}</span>}
-        {ref.journal && <span className="flex items-center gap-1 truncate max-w-[150px]"><Book className="w-3 h-3" />{ref.journal}</span>}
-        {ref.doi && <span className="flex items-center gap-1 truncate max-w-[150px]"><Link className="w-3 h-3" />DOI</span>}
+        {reference.year && <span className="flex items-center gap-1"><Calendar className="w-3 h-3" />{reference.year}</span>}
+        {reference.journal && <span className="flex items-center gap-1 truncate max-w-[150px]"><Book className="w-3 h-3" />{reference.journal}</span>}
+        {reference.doi && <span className="flex items-center gap-1 truncate max-w-[150px]"><Link className="w-3 h-3" />DOI</span>}
       </div>
       
       <div className="flex items-center justify-between pt-3 border-t border-gray-100">
-        <Badge variant={ref.files.length > 0 ? 'green' : 'default'} className="text-xs">
+        <Badge variant={reference.files.length > 0 ? 'green' : 'default'} className="text-xs">
           <Paperclip className="w-3 h-3 inline-block mr-1" />
-          {ref.files.length} ملف
+          {reference.files.length} ملف
         </Badge>
         <input
           type="checkbox"
@@ -756,11 +758,8 @@ function ReferenceCard({
   )
 }
 
-// Need to import missing icons
-import { Calendar, Book, Users, GraduationCap, Globe, Award, Video } from 'lucide-react'
-
 function DetailPanel({ 
-  ref, 
+  selectedRef, 
   onClose, 
   onEdit, 
   onDelete,
@@ -770,7 +769,7 @@ function DetailPanel({
   citations,
   inlineCitation,
 }: {
-  ref: Reference | null;
+  selectedRef: Reference | null;
   onClose: () => void;
   onEdit: () => void;
   onDelete: () => void;
@@ -780,7 +779,7 @@ function DetailPanel({
   citations: CitationResponse | null;
   inlineCitation: string | null;
 }) {
-  if (!ref) {
+  if (!selectedRef) {
     return (
       <div className="flex-1 flex flex-col items-center justify-center bg-gray-50">
         <Library className="w-16 h-16 text-gray-300 mb-4" />
@@ -803,17 +802,17 @@ function DetailPanel({
         <div className="flex justify-between items-start mb-4">
           <div className="flex-1 pr-4">
             <div className="flex items-center gap-2 mb-2">
-              <Badge variant="blue">{REF_TYPES.find(t => t.key === ref.ref_type)?.name || ref.ref_type}</Badge>
-              {ref.citation_key && (
-                <Badge variant="purple">المفتاح: {ref.citation_key}</Badge>
+              <Badge variant="blue">{REF_TYPES.find(t => t.key === selectedRef.ref_type)?.name || selectedRef.ref_type}</Badge>
+              {selectedRef.citation_key && (
+                <Badge variant="purple">المفتاح: {selectedRef.citation_key}</Badge>
               )}
-              {ref.is_duplicate && <Badge variant="yellow">مكرر</Badge>}
+              {selectedRef.is_duplicate && <Badge variant="yellow">مكرر</Badge>}
             </div>
-            <h2 className="text-xl font-bold text-gray-900 mb-2">{ref.title}</h2>
+            <h2 className="text-xl font-bold text-gray-900 mb-2">{selectedRef.title}</h2>
             <div className="flex flex-wrap gap-4 text-sm text-gray-600">
-              <span>{ref.authors?.map(formatAuthor).filter(Boolean).join(', ') || 'مؤلف غير محدد'}</span>
-              {ref.year && <span>• {ref.year}</span>}
-              {ref.journal && <span>• {ref.journal}</span>}
+              <span>{selectedRef.authors?.map(formatAuthor).filter(Boolean).join(', ') || 'مؤلف غير محدد'}</span>
+              {selectedRef.year && <span>• {selectedRef.year}</span>}
+              {selectedRef.journal && <span>• {selectedRef.journal}</span>}
             </div>
           </div>
           <div className="flex gap-2 flex-shrink-0">
@@ -863,19 +862,19 @@ function DetailPanel({
               </h3>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {[
-                  ['المجلة/الكتاب', ref.journal || ref.booktitle || '—'],
-                  ['الرقم/الحجم', ref.volume || '—'],
-                  ['العدد', ref.issue || ref.number || '—'],
-                  ['الصفحات', ref.pages || '—'],
-                  ['الناشر', ref.publisher || '—'],
-                  ['مكان النشر', ref.place || '—'],
-                  ['السنة', ref.year?.toString() || '—'],
-                  ['الشهر', ref.month || '—'],
-                  ['DOI', ref.doi || '—'],
-                  ['ISBN', ref.isbn || '—'],
-                  ['ISSN', ref.issn || '—'],
-                  ['الرابط', ref.url ? (
-                    <a href={ref.url} target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline flex items-center gap-1">
+                  ['المجلة/الكتاب', selectedRef.journal || selectedRef.booktitle || '—'],
+                  ['الرقم/الحجم', selectedRef.volume || '—'],
+                  ['العدد', selectedRef.issue || selectedRef.number || '—'],
+                  ['الصفحات', selectedRef.pages || '—'],
+                  ['الناشر', selectedRef.publisher || '—'],
+                  ['مكان النشر', selectedRef.place || '—'],
+                  ['السنة', selectedRef.year?.toString() || '—'],
+                  ['الشهر', selectedRef.month || '—'],
+                  ['DOI', selectedRef.doi || '—'],
+                  ['ISBN', selectedRef.isbn || '—'],
+                  ['ISSN', selectedRef.issn || '—'],
+                  ['الرابط', selectedRef.url ? (
+                    <a href={selectedRef.url} target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline flex items-center gap-1">
                       <ExternalLink className="w-3 h-3" />
                       فتح الرابط
                     </a>
@@ -903,27 +902,27 @@ function DetailPanel({
             {/* Notes & Keywords */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {ref.keywords && (
-                <section className="bg-gray-50 rounded-xl p-5">
-                  <h3 className="font-semibold text-gray-900 mb-3 flex items-center gap-2">
-                    <Tags className="w-5 h-5 text-purple-600" />
-                    الكلمات المفتاحية
-                  </h3>
-                  <div className="flex flex-wrap gap-2">
-                    {ref.keywords.split(',').map((k, i) => (
-                      <Badge key={i} variant="purple" className="text-xs">{k.trim()}</Badge>
-                    ))}
-                  </div>
-                </section>
-              )}
-              {ref.notes && (
-                <section className="bg-gray-50 rounded-xl p-5">
-                  <h3 className="font-semibold text-gray-900 mb-3 flex items-center gap-2">
-                    <FileText className="w-5 h-5 text-orange-600" />
-                    الملاحظات
-                  </h3>
-                  <p className="text-sm text-gray-700 whitespace-pre-wrap">{ref.notes}</p>
-                </section>
-              )}
+              <section className="bg-gray-50 rounded-xl p-5">
+                <h3 className="font-semibold text-gray-900 mb-3 flex items-center gap-2">
+                  <Tags className="w-5 h-5 text-purple-600" />
+                  الكلمات المفتاحية
+                </h3>
+                <div className="flex flex-wrap gap-2">
+                  {selectedRef.keywords.split(',').map((k, i) => (
+                    <Badge key={i} variant="purple" className="text-xs">{k.trim()}</Badge>
+                  ))}
+                </div>
+              </section>
+            )}
+            {selectedRef.notes && (
+              <section className="bg-gray-50 rounded-xl p-5">
+                <h3 className="font-semibold text-gray-900 mb-3 flex items-center gap-2">
+                  <FileText className="w-5 h-5 text-orange-600" />
+                  الملاحظات
+                </h3>
+                <p className="text-sm text-gray-700 whitespace-pre-wrap">{selectedRef.notes}</p>
+              </section>
+            )}
             </div>
             
             {/* Citations */}
@@ -983,12 +982,12 @@ function DetailPanel({
               <div className="flex justify-between items-center mb-4">
                 <h3 className="font-semibold text-gray-900 flex items-center gap-2">
                   <Paperclip className="w-5 h-5 text-blue-600" />
-                  الملفات المرفقة ({ref.files.length})
+                  الملفات المرفقة ({selectedRef.files.length})
                 </h3>
               </div>
               
               <div className="space-y-2">
-                {ref.files.map(file => (
+                {selectedRef.files.map(file => (
                   <div key={file.id} className="flex items-center justify-between p-3 bg-white rounded-lg border border-gray-100 hover:border-gray-200 transition-colors">
                     <div className="flex items-center gap-3">
                       <File className="w-8 h-8 text-gray-400" />
@@ -1015,11 +1014,11 @@ function DetailPanel({
                   <Upload className="w-5 h-5 text-gray-400" />
                   <span className="text-sm text-gray-600">إسقاط ملف أو انقر للرفع</span>
                 </label>
-              </div>
               
-              {ref.files.length === 0 && (
-                <p className="text-center text-gray-500 text-sm py-4">لا توجد ملفات مرفقة</p>
-              )}
+                {selectedRef.files.length === 0 && (
+                  <p className="text-center text-gray-500 text-sm py-4">لا توجد ملفات مرفقة</p>
+                )}
+              </div>
             </section>
             
             {/* Metadata */}
@@ -1029,22 +1028,20 @@ function DetailPanel({
                 البيانات الوصفية
               </h3>
               <div className="space-y-3 text-sm">
-                <div className="flex justify-between"><span className="text-gray-500">المعرف</span><span className="font-medium">#{ref.id}</span></div>
-                <div className="flex justify-between"><span className="text-gray-500">تاريخ الإضافة</span><span className="font-medium">{formatDate(ref.created_at)}</span></div>
-                {ref.updated_at && <div className="flex justify-between"><span className="text-gray-500">آخر تعديل</span><span className="font-medium">{formatDate(ref.updated_at)}</span></div>}
-                <div className="flex justify-between"><span className="text-gray-500">اللغة</span><span className="font-medium">{ref.language}</span></div>
-                {ref.citation_key && <div className="flex justify-between"><span className="text-gray-500">مفتاح الاستشهاد</span><span className="font-medium font-mono text-xs">{ref.citation_key}</span></div>}
+                <div className="flex justify-between"><span className="text-gray-500">المعرف</span><span className="font-medium">#{selectedRef.id}</span></div>
+                <div className="flex justify-between"><span className="text-gray-500">تاريخ الإضافة</span><span className="font-medium">{formatDate(selectedRef.created_at)}</span></div>
+                {selectedRef.updated_at && <div className="flex justify-between"><span className="text-gray-500">آخر تعديل</span><span className="font-medium">{formatDate(selectedRef.updated_at)}</span></div>}
+                <div className="flex justify-between"><span className="text-gray-500">اللغة</span><span className="font-medium">{selectedRef.language}</span></div>
+                {selectedRef.citation_key && <div className="flex justify-between"><span className="text-gray-500">مفتاح الاستشهاد</span><span className="font-medium font-mono text-xs">{selectedRef.citation_key}</span></div>}
               </div>
             </section>
+          
           </div>
         </div>
       </div>
     </div>
   )
 }
-
-// Need ExternalLink icon
-import { ExternalLink } from 'lucide-react'
 
 function formatFileSize(bytes?: number): string {
   if (!bytes) return '—'
@@ -1450,7 +1447,7 @@ export default function App() {
           {/* Detail Panel */}
           <div className="w-96 border-l border-gray-200 bg-white flex-shrink-0 hidden lg:block">
             <DetailPanel
-              ref={selectedRef}
+              selectedRef={selectedRef}
               onClose={() => setSelectedRef(null)}
               onEdit={() => handleEdit(selectedRef!)}
               onDelete={() => handleDelete(selectedRef!)}
