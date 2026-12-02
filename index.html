@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RefManager Pro — EndNote-Style Reference Platform</title>
+  <style>
+    :root {
+      --bg-app: #f3f5f8;
+      --bg-sidebar: #1e293b;
+      --bg-panel: #ffffff;
+      --border: #cbd5e1;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --accent-green: #059669;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body { background: var(--bg-app); color: var(--text-main); height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+
+    /* Top Toolbar (EndNote Ribbon Style) */
+    header {
+      background: #0f172a; color: #fff; padding: 10px 18px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      border-bottom: 1px solid #334155;
+    }
+    .brand { font-weight: 700; font-size: 1.05rem; display: flex; align-items: center; gap: 8px; }
+    .toolbar-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    
+    button, select, input {
+      padding: 6px 12px; border-radius: 6px; border: 1px solid var(--border);
+      font-size: 0.85rem; outline: none;
+    }
+    button { cursor: pointer; background: #fff; color: var(--text-main); font-weight: 500; transition: 0.15s; }
+    button:hover { background: #f1f5f9; }
+    button.btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    button.btn-primary:hover { background: var(--primary-hover); }
+    button.btn-cite { background: var(--accent-green); color: #fff; border-color: var(--accent-green); font-weight: 600; }
+    button.btn-cite:hover { filter: brightness(0.92); }
+
+    /* 3-Pane Workspace Layout */
+    .workspace {
+      display: grid; grid-template-columns: 230px 1fr 400px;
+      flex: 1; overflow: hidden;
+    }
+
+    /* Left Pane: Groups & Folders */
+    aside.groups-pane {
+      background: var(--bg-sidebar); color: #e2e8f0; padding: 14px;
+      display: flex; flex-direction: column; gap: 14px; overflow-y: auto;
+    }
+    .group-title { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: #94a3b8; }
+    .group-list { list-style: none; display: flex; flex-direction: column; gap: 4px; }
+    .group-item {
+      padding: 7px 10px; border-radius: 6px; cursor: pointer; font-size: 0.88rem;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .group-item:hover, .group-item.active { background: #334155; color: #fff; font-weight: 600; }
+    .badge { background: #475569; padding: 1px 7px; border-radius: 10px; font-size: 0.75rem; }
+
+    /* Middle Pane: Reference List Table */
+    main.list-pane {
+      background: var(--bg-panel); border-right: 1px solid var(--border);
+      display: flex; flex-direction: column; overflow: hidden;
+    }
+    .search-bar {
+      padding: 10px 14px; border-bottom: 1px solid var(--border);
+      display: flex; gap: 8px; background: #f8fafc;
+    }
+    .search-bar input { flex: 1; }
+    .table-wrap { flex: 1; overflow-y: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+    thead { background: #f1f5f9; position: sticky; top: 0; z-index: 2; }
+    th, td { padding: 9px 12px; text-align: left; border-bottom: 1px solid #e2e8f0; }
+    tbody tr { cursor: pointer; }
+    tbody tr:hover { background: #eff6ff; }
+    tbody tr.selected { background: #dbeafe; }
+
+    /* Right Pane: Inspector, Citation Preview & PDF */
+    section.inspector-pane {
+      background: var(--bg-panel); display: flex; flex-direction: column; overflow: hidden;
+    }
+    .tabs { display: flex; border-bottom: 1px solid var(--border); background: #f8fafc; }
+    .tab-btn {
+      flex: 1; padding: 9px; border: none; border-radius: 0; background: transparent;
+      border-bottom: 2px solid transparent; font-weight: 600; color: var(--text-muted);
+    }
+    .tab-btn.active { color: var(--primary); border-bottom-color: var(--primary); background: #fff; }
+    .tab-content { flex: 1; overflow-y: auto; padding: 14px; display: none; flex-direction: column; gap: 12px; }
+    .tab-content.active { display: flex; }
+
+    .citation-box {
+      background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; padding: 10px;
+    }
+    .citation-box label { font-size: 0.75rem; font-weight: 700; color: var(--text-muted); display: block; margin-bottom: 4px; }
+    .citation-text { font-size: 0.86rem; line-height: 1.45; margin-bottom: 8px; user-select: all; }
+
+    .form-grid { display: flex; flex-direction: column; gap: 8px; }
+    .form-grid label { font-size: 0.78rem; font-weight: 600; color: var(--text-muted); }
+    .form-grid input, .form-grid select, .form-grid textarea { width: 100%; }
+
+    /* Modal for Add Reference / DOI / Insert Citation */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55);
+      display: none; align-items: center; justify-content: center; z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #fff; width: 560px; max-width: 94vw; border-radius: 10px;
+      padding: 18px; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.2);
+      display: flex; flex-direction: column; gap: 12px; max-height: 90vh; overflow-y: auto;
+    }
+    .toast {
+      position: fixed; bottom: 18px; right: 18px; background: #0f172a; color: #fff;
+      padding: 10px 16px; border-radius: 8px; font-size: 0.85rem; display: none; z-index: 100;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand">📚 RefManager Pro <span style="font-size:0.75rem;color:#94a3b8;font-weight:400;">(EndNote Web Engine)</span></div>
+  <div class="toolbar-actions">
+    <select id="styleSelector" title="Citation Style">
+      <option value="APA">APA 7th Edition</option>
+      <option value="IEEE">IEEE</option>
+      <option value="HARVARD">Harvard</option>
+      <option value="CHICAGO">Chicago (Author-Date)</option>
+      <option value="VANCOUVER">Vancouver</option>
+    </select>
+    <button class="btn-primary" onclick="openModal('addModal')">+ New Reference</button>
+    <button onclick="openModal('doiModal')">🔍 Import by DOI</button>
+    <button onclick="document.getElementById('importFile').click()">📥 Import RIS/BibTeX</button>
+    <input type="file" id="importFile" accept=".ris,.bib,.txt" style="display:none" onchange="handleImportFile(event)" />
+    <button onclick="exportRIS()">📤 Export RIS</button>
+    <button class="btn-cite" onclick="openInsertCitationModal()">❝ Insert Citation</button>
+  </div>
+</header>
+
+<div class="workspace">
+  <!-- Left Sidebar: Library Groups -->
+  <aside class="groups-pane">
+    <div>
+      <div class="group-title">My Library</div>
+      <ul class="group-list" id="systemGroups">
+        <li class="group-item active" data-filter="ALL" onclick="selectGroup('ALL', this)">All References <span class="badge" id="countAll">0</span></li>
+        <li class="group-item" data-filter="WITH_PDF" onclick="selectGroup('WITH_PDF', this)">With PDF Attached <span class="badge" id="countPdf">0</span></li>
+        <li class="group-item" data-filter="UNFILED" onclick="selectGroup('UNFILED', this)">Unfiled <span class="badge" id="countUnfiled">0</span></li>
+      </ul>
+    </div>
+    <div>
+      <div class="group-title" style="display:flex;justify-content:space-between;align-items:center;">
+        <span>Custom Groups</span>
+        <button style="padding:2px 6px;font-size:0.75rem;background:#334155;color:#fff;border:none;" onclick="createNewGroup()">+</button>
+      </div>
+      <ul class="group-list" id="customGroupsList" style="margin-top:6px;"></ul>
+    </div>
+  </aside>
+
+  <!-- Center Pane: Reference Table -->
+  <main class="list-pane">
+    <div class="search-bar">
+      <input type="text" id="searchInput" placeholder="Search by Author, Year, Title, Journal, or Keyword..." oninput="renderTable()" />
+      <select id="typeFilter" onchange="renderTable()">
+        <option value="ALL">All Types</option>
+        <option value="journal">Journal Article</option>
+        <option value="conference">Conference Paper</option>
+        <option value="book">Book</option>
+        <option value="thesis">Thesis / Dissertation</option>
+        <option value="webpage">Web Page</option>
+      </select>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:28px;">📎</th>
+            <th>Author(s)</th>
+            <th style="width:65px;">Year</th>
+            <th>Title</th>
+            <th>Journal / Publisher</th>
+          </tr>
+        </thead>
+        <tbody id="refTableBody"></tbody>
+      </table>
+    </div>
+  </main>
+
+  <!-- Right Pane: Details, Citation Preview & PDF -->
+  <section class="inspector-pane">
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('previewTab', this)">Citation & Preview</button>
+      <button class="tab-btn" onclick="switchTab('editTab', this)">Edit Metadata</button>
+      <button class="tab-btn" onclick="switchTab('pdfTab', this)">PDF & Notes</button>
+    </div>
+
+    <!-- Tab 1: Live Citation Preview -->
+    <div class="tab-content active" id="previewTab">
+      <div id="noSelectionMsg" style="color:var(--text-muted);text-align:center;margin-top:40px;">Select a reference to preview citations and attachments.</div>
+      <div id="previewContent" style="display:none;flex-direction:column;gap:12px;">
+        <div class="citation-box">
+          <label>IN-TEXT CITATION (<span class="activeStyleLabel">APA</span>)</label>
+          <div class="citation-text" id="inTextPreview"></div>
+          <button class="btn-cite" onclick="copyText('inTextPreview')">📋 Copy In-Text Citation</button>
+        </div>
+        <div class="citation-box">
+          <label>BIBLIOGRAPHY ENTRY (<span class="activeStyleLabel">APA</span>)</label>
+          <div class="citation-text" id="bibPreview"></div>
+          <button class="btn-primary" onclick="copyText('bibPreview')">📋 Copy Full Reference</button>
+        </div>
+        <div class="citation-box">
+          <label>ABSTRACT & KEYWORDS</label>
+          <p id="abstractPreview" style="font-size:0.83rem;color:#334155;line-height:1.45;"></p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab 2: Edit Reference Metadata -->
+    <div class="tab-content" id="editTab">
+      <form id="editForm" class="form-grid" onsubmit="saveEditedReference(event)">
+        <label>Reference Type</label>
+        <select id="editType">
+          <option value="journal">Journal Article</option>
+          <option value="conference">Conference Paper</option>
+          <option value="book">Book</option>
+          <option value="thesis">Thesis / Dissertation</option>
+          <option value="webpage">Web Page</option>
+        </select>
+        <label>Authors (separated by semicolon ; e.g., Ahmed, A. L.; Alwan, Z.)</label>
+        <input type="text" id="editAuthors" required />
+        <label>Year</label>
+        <input type="text" id="editYear" required />
+        <label>Title</label>
+        <input type="text" id="editTitle" required />
+        <label>Journal / Book / Conference Name</label>
+        <input type="text" id="editJournal" />
+        <label>Volume</label>
+        <input type="text" id="editVolume" />
+        <label>Issue</label>
+        <input type="text" id="editIssue" />
+        <label>Pages</label>
+        <input type="text" id="editPages" />
+        <label>DOI / URL</label>
+        <input type="text" id="editDoi" />
+        <label>Group / Folder</label>
+        <select id="editGroup"></select>
+        <label>Abstract</label>
+        <textarea id="editAbstract" rows="3"></textarea>
+        <div style="display:flex;gap:8px;margin-top:6px;">
+          <button type="submit" class="btn-primary" style="flex:1;">Save Changes</button>
+          <button type="button" style="color:#dc2626;" onclick="deleteSelectedReference()">Delete</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Tab 3: PDF Storage & Viewer -->
+    <div class="tab-content" id="pdfTab">
+      <div style="display:flex;gap:8px;align-items:center;">
+        <input type="file" id="pdfUploadInput" accept="application/pdf" onchange="attachPdfToSelected(event)" />
+      </div>
+      <div id="pdfStatus" style="font-size:0.83rem;color:var(--text-muted);">No PDF attached to this reference.</div>
+      <iframe id="pdfViewerFrame" style="width:100%;height:420px;border:1px solid var(--border);border-radius:6px;display:none;"></iframe>
+    </div>
+  </section>
+</div>
+
+<!-- Modal 1: Add New Reference -->
+<div class="modal-backdrop" id="addModal">
+  <div class="modal">
+    <h3>Add New Reference</h3>
+    <form class="form-grid" onsubmit="addNewReference(event)">
+      <label>Reference Type</label>
+      <select id="newType">
+        <option value="journal">Journal Article</option>
+        <option value="conference">Conference Paper</option>
+        <option value="book">Book</option>
+        <option value="thesis">Thesis / Dissertation</option>
+        <option value="webpage">Web Page</option>
+      </select>
+      <label>Authors (use ; between authors, e.g., Smith, J.; Doe, A.)</label>
+      <input type="text" id="newAuthors" placeholder="Ahmed, A. L.; Alwan, Z." required />
+      <label>Year</label>
+      <input type="text" id="newYear" placeholder="2026" required />
+      <label>Title</label>
+      <input type="text" id="newTitle" required />
+      <label>Journal / Publisher / Conference</label>
+      <input type="text" id="newJournal" />
+      <label>Volume / Issue / Pages (Optional)</label>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;">
+        <input type="text" id="newVolume" placeholder="Vol." />
+        <input type="text" id="newIssue" placeholder="Issue" />
+        <input type="text" id="newPages" placeholder="Pages" />
+      </div>
+      <label>DOI or URL</label>
+      <input type="text" id="newDoi" placeholder="10.1016/j.autcon.2026.105123" />
+      <label>Attach PDF File (Stored Locally in IndexedDB)</label>
+      <input type="file" id="newPdfFile" accept="application/pdf" />
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:8px;">
+        <button type="button" onclick="closeModal('addModal')">Cancel</button>
+        <button type="submit" class="btn-primary">Add to Library</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal 2: Import via DOI -->
+<div class="modal-backdrop" id="doiModal">
+  <div class="modal">
+    <h3>Auto-Import Reference via DOI</h3>
+    <p style="font-size:0.84rem;color:var(--text-muted);">Enter a valid DOI to fetch full metadata automatically from Crossref.</p>
+    <input type="text" id="doiInput" placeholder="e.g. 10.1016/j.autcon.2023.104982" />
+    <div style="display:flex;justify-content:flex-end;gap:8px;">
+      <button type="button" onclick="closeModal('doiModal')">Cancel</button>
+      <button type="button" class="btn-primary" onclick="fetchByDOI()">Fetch & Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal 3: Quick Insert Citation Palette (Replaces CWYW) -->
+<div class="modal-backdrop" id="insertCiteModal">
+  <div class="modal" style="width:650px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <h3>❝ Quick Insert Citation</h3>
+      <button onclick="closeModal('insertCiteModal')">✕</button>
+    </div>
+    <input type="text" id="quickCiteSearch" placeholder="Type author, year, or title to search..." oninput="renderQuickCiteList()" />
+    <div id="quickCiteResults" style="max-height:340px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ==========================================================================
+   1. INDEXEDDB STORAGE LAYER (Stores References + Binary PDF Files)
+   ========================================================================== */
+const DB_NAME = 'RefManagerEndNoteDB';
+const DB_VERSION = 1;
+let db;
+let references = [];
+let customGroups = JSON.parse(localStorage.getItem('ref_custom_groups') || '["PhD Research", "BIM & Digital Twins"]');
+let activeGroup = 'ALL';
+let selectedRefId = null;
+
+function initDB() {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open(DB_NAME, DB_VERSION);
+    req.onupgradeneeded = (e) => {
+      const database = e.target.result;
+      if (!database.objectStoreNames.contains('references')) {
+        database.createObjectStore('references', { keyPath: 'id' });
+      }
+    };
+    req.onsuccess = (e) => {
+      db = e.target.result;
+      loadAllReferences().then(resolve);
+    };
+    req.onerror = (e) => reject(e);
+  });
+}
+
+function loadAllReferences() {
+  return new Promise((resolve) => {
+    const tx = db.transaction('references', 'readonly');
+    const store = tx.objectStore('references');
+    const req = store.getAll();
+    req.onsuccess = () => {
+      references = req.result || [];
+      updateUI();
+      resolve();
+    };
+  });
+}
+
+function saveReferenceToDB(refObj) {
+  return new Promise((resolve) => {
+    const tx = db.transaction('references', 'readwrite');
+    tx.objectStore('references').put(refObj);
+    tx.oncomplete = () => loadAllReferences().then(resolve);
+  });
+}
+
+function deleteReferenceFromDB(id) {
+  return new Promise((resolve) => {
+    const tx = db.transaction('references', 'readwrite');
+    tx.objectStore('references').delete(id);
+    tx.oncomplete = () => loadAllReferences().then(resolve);
+  });
+}
+
+/* ==========================================================================
+   2. CITATION FORMATTING ENGINE (APA, IEEE, Harvard, Chicago, Vancouver)
+   ========================================================================== */
+function parseAuthors(authorStr) {
+  return (authorStr || 'Unknown').split(';').map(a => a.trim()).filter(Boolean);
+}
+
+function formatCitation(ref, style, indexNumber = 1) {
+  const authors = parseAuthors(ref.authors);
+  const firstAuthorSurname = authors[0].split(',')[0].trim();
+  const year = ref.year || 'n.d.';
+  const title = ref.title || 'Untitled';
+  const journal = ref.journal || '';
+  const vol = ref.volume || '';
+  const issue = ref.issue ? `(${ref.issue})` : '';
+  const pages = ref.pages ? `, ${ref.pages}` : '';
+  const doi = ref.doi ? ` https://doi.org/${ref.doi.replace(/^https?:\/\/doi\.org\//, '')}` : '';
+
+  let inText = '';
+  let bib = '';
+
+  switch (style) {
+    case 'IEEE':
+      inText = `[${indexNumber}]`;
+      bib = `[${indexNumber}] ${authors.join(', ')}, "${title}," ${journal ? journal + ',' : ''} ${vol ? 'vol. ' + vol + ',' : ''} ${ref.pages ? 'pp. ' + ref.pages + ',' : ''} ${year}.${doi}`;
+      break;
+
+    case 'HARVARD':
+      inText = authors.length > 2 ? `(${firstAuthorSurname} et al., ${year})` :
+               authors.length === 2 ? `(${firstAuthorSurname} and ${authors[1].split(',')[0].trim()}, ${year})` :
+               `(${firstAuthorSurname}, ${year})`;
+      bib = `${authors.join(', ')} (${year}) '${title}', ${journal}, ${vol}${issue}${pages}.${doi}`;
+      break;
+
+    case 'CHICAGO':
+      inText = authors.length > 3 ? `(${firstAuthorSurname} et al. ${year})` : `(${firstAuthorSurname} ${year})`;
+      bib = `${authors.join(', ')}. ${year}. "${title}." ${journal} ${vol}${issue}${pages}.${doi}`;
+      break;
+
+    case 'VANCOUVER':
+      inText = `(${indexNumber})`;
+      bib = `${indexNumber}. ${authors.join(', ')}. ${title}. ${journal}. ${year};${vol}${issue}:${ref.pages || ''}.${doi}`;
+      break;
+
+    case 'APA':
+    default:
+      inText = authors.length > 2 ? `(${firstAuthorSurname} et al., ${year})` :
+               authors.length === 2 ? `(${firstAuthorSurname} & ${authors[1].split(',')[0].trim()}, ${year})` :
+               `(${firstAuthorSurname}, ${year})`;
+      bib = `${authors.join(', ')} (${year}). ${title}. ${journal ? journal + ',' : ''} ${vol}${issue}${pages}.${doi}`;
+      break;
+  }
+
+  return { inText: inText.replace(/\s+/g, ' ').trim(), bib: bib.replace(/\s+/g, ' ').trim() };
+}
+
+/* ==========================================================================
+   3. UI RENDERING & INTERACTIONS
+   ========================================================================== */
+document.getElementById('styleSelector').addEventListener('change', () => {
+  const style = document.getElementById('styleSelector').value;
+  document.querySelectorAll('.activeStyleLabel').forEach(el => el.textContent = style);
+  renderInspector();
+});
+
+function updateUI() {
+  renderGroups();
+  renderTable();
+  renderInspector();
+}
+
+function renderGroups() {
+  document.getElementById('countAll').textContent = references.length;
+  document.getElementById('countPdf').textContent = references.filter(r => r.pdfBlob).length;
+  document.getElementById('countUnfiled').textContent = references.filter(r => !r.group).length;
+
+  const listEl = document.getElementById('customGroupsList');
+  const selectEl = document.getElementById('editGroup');
+  listEl.innerHTML = '';
+  selectEl.innerHTML = '<option value="">-- Unfiled --</option>';
+
+  customGroups.forEach(grp => {
+    const count = references.filter(r => r.group === grp).length;
+    const li = document.createElement('li');
+    li.className = `group-item ${activeGroup === grp ? 'active' : ''}`;
+    li.innerHTML = `<span>📁 ${grp}</span> <span class="badge">${count}</span>`;
+    li.onclick = () => selectGroup(grp, li);
+    listEl.appendChild(li);
+
+    const opt = document.createElement('option');
+    opt.value = grp; opt.textContent = grp;
+    selectEl.appendChild(opt);
+  });
+}
+
+function selectGroup(grp, el) {
+  activeGroup = grp;
+  document.querySelectorAll('.group-item').forEach(i => i.classList.remove('active'));
+  if (el) el.classList.add('active');
+  renderTable();
+}
+
+function createNewGroup() {
+  const name = prompt('Enter new group/folder name:');
+  if (name && !customGroups.includes(name.trim())) {
+    customGroups.push(name.trim());
+    localStorage.setItem('ref_custom_groups', JSON.stringify(customGroups));
+    renderGroups();
+  }
+}
+
+function renderTable() {
+  const query = document.getElementById('searchInput').value.toLowerCase();
+  const typeFilter = document.getElementById('typeFilter').value;
+  const tbody = document.getElementById('refTableBody');
+  tbody.innerHTML = '';
+
+  const filtered = references.filter(ref => {
+    if (activeGroup === 'WITH_PDF' && !ref.pdfBlob) return false;
+    if (activeGroup === 'UNFILED' && ref.group) return false;
+    if (!['ALL', 'WITH_PDF', 'UNFILED'].includes(activeGroup) && ref.group !== activeGroup) return false;
+    if (typeFilter !== 'ALL' && ref.type !== typeFilter) return false;
+    if (query) {
+      const hay = `${ref.authors} ${ref.year} ${ref.title} ${ref.journal} ${ref.abstract || ''}`.toLowerCase();
+      if (!hay.includes(query)) return false;
+    }
+    return true;
+  });
+
+  filtered.forEach(ref => {
+    const tr = document.createElement('tr');
+    if (ref.id === selectedRefId) tr.classList.add('selected');
+    tr.innerHTML = `
+      <td>${ref.pdfBlob ? '📄' : ''}</td>
+      <td>${ref.authors}</td>
+      <td>${ref.year}</td>
+      <td><strong>${ref.title}</strong></td>
+      <td>${ref.journal || '-'}</td>
+    `;
+    tr.onclick = () => {
+      selectedRefId = ref.id;
+      renderTable();
+      renderInspector();
+    };
+    tbody.appendChild(tr);
+  });
+}
+
+function renderInspector() {
+  const refIndex = references.findIndex(r => r.id === selectedRefId);
+  const ref = references[refIndex];
+  const previewContent = document.getElementById('previewContent');
+  const noSelectionMsg = document.getElementById('noSelectionMsg');
+
+  if (!ref) {
+    previewContent.style.display = 'none';
+    noSelectionMsg.style.display = 'block';
+    return;
+  }
+
+  noSelectionMsg.style.display = 'none';
+  previewContent.style.display = 'flex';
+
+  const style = document.getElementById('styleSelector').value;
+  const formatted = formatCitation(ref, style, refIndex + 1);
+  document.getElementById('inTextPreview').textContent = formatted.inText;
+  document.getElementById('bibPreview').textContent = formatted.bib;
+  document.getElementById('abstractPreview').textContent = ref.abstract || 'No abstract available.';
+
+  // Populate Edit Tab
+  document.getElementById('editType').value = ref.type || 'journal';
+  document.getElementById('editAuthors').value = ref.authors || '';
+  document.getElementById('editYear').value = ref.year || '';
+  document.getElementById('editTitle').value = ref.title || '';
+  document.getElementById('editJournal').value = ref.journal || '';
+  document.getElementById('editVolume').value = ref.volume || '';
+  document.getElementById('editIssue').value = ref.issue || '';
+  document.getElementById('editPages').value = ref.pages || '';
+  document.getElementById('editDoi').value = ref.doi || '';
+  document.getElementById('editGroup').value = ref.group || '';
+  document.getElementById('editAbstract').value = ref.abstract || '';
+
+  // Populate PDF Tab
+  const pdfFrame = document.getElementById('pdfViewerFrame');
+  const pdfStatus = document.getElementById('pdfStatus');
+  if (ref.pdfBlob) {
+    pdfStatus.textContent = `Attached PDF: ${ref.pdfName || 'document.pdf'}`;
+    pdfFrame.src = URL.createObjectURL(ref.pdfBlob);
+    pdfFrame.style.display = 'block';
+  } else {
+    pdfStatus.textContent = 'No PDF attached to this reference.';
+    pdfFrame.style.display = 'none';
+    pdfFrame.src = '';
+  }
+}
+
+/* ==========================================================================
+   4. CRUD, PDF ATTACHMENT & CROSSREF DOI IMPORT
+   ========================================================================== */
+async function addNewReference(e) {
+  e.preventDefault();
+  const pdfFile = document.getElementById('newPdfFile').files[0];
+  const newRef = {
+    id: 'ref_' + Date.now(),
+    type: document.getElementById('newType').value,
+    authors: document.getElementById('newAuthors').value,
+    year: document.getElementById('newYear').value,
+    title: document.getElementById('newTitle').value,
+    journal: document.getElementById('newJournal').value,
+    volume: document.getElementById('newVolume').value,
+    issue: document.getElementById('newIssue').value,
+    pages: document.getElementById('newPages').value,
+    doi: document.getElementById('newDoi').value,
+    group: ['ALL', 'WITH_PDF', 'UNFILED'].includes(activeGroup) ? '' : activeGroup,
+    pdfBlob: pdfFile || null,
+    pdfName: pdfFile ? pdfFile.name : ''
+  };
+  await saveReferenceToDB(newRef);
+  selectedRefId = newRef.id;
+  e.target.reset();
+  closeModal('addModal');
+  showToast('Reference added to library');
+}
+
+async function saveEditedReference(e) {
+  e.preventDefault();
+  const ref = references.find(r => r.id === selectedRefId);
+  if (!ref) return;
+  ref.type = document.getElementById('editType').value;
+  ref.authors = document.getElementById('editAuthors').value;
+  ref.year = document.getElementById('editYear').value;
+  ref.title = document.getElementById('editTitle').value;
+  ref.journal = document.getElementById('editJournal').value;
+  ref.volume = document.getElementById('editVolume').value;
+  ref.issue = document.getElementById('editIssue').value;
+  ref.pages = document.getElementById('editPages').value;
+  ref.doi = document.getElementById('editDoi').value;
+  ref.group = document.getElementById('editGroup').value;
+  ref.abstract = document.getElementById('editAbstract').value;
+  await saveReferenceToDB(ref);
+  showToast('Changes saved');
+}
+
+async function deleteSelectedReference() {
+  if (!selectedRefId || !confirm('Delete this reference permanently?')) return;
+  await deleteReferenceFromDB(selectedRefId);
+  selectedRefId = null;
+  renderInspector();
+  showToast('Reference deleted');
+}
+
+async function attachPdfToSelected(e) {
+  const file = e.target.files[0];
+  const ref = references.find(r => r.id === selectedRefId);
+  if (!file || !ref) return;
+  ref.pdfBlob = file;
+  ref.pdfName = file.name;
+  await saveReferenceToDB(ref);
+  showToast('PDF stored locally in library');
+}
+
+async function fetchByDOI() {
+  const rawDoi = document.getElementById('doiInput').value.trim().replace(/^https?:\/\/doi\.org\//, '');
+  if (!rawDoi) return;
+  showToast('Fetching metadata from Crossref...');
+  try {
+    const res = await fetch(`https://api.crossref.org/works/${encodeURIComponent(rawDoi)}`);
+    if (!res.ok) throw new Error('DOI not found');
+    const data = (await res.json()).message;
+    const authors = (data.author || []).map(a => `${a.family || ''}, ${a.given || ''}`).join('; ');
+    const year = data.published?.['date-parts']?.[0]?.[0] || '';
+    const newRef = {
+      id: 'ref_' + Date.now(),
+      type: data.type === 'proceedings-article' ? 'conference' : 'journal',
+      authors: authors || 'Unknown Author',
+      year: String(year),
+      title: (data.title && data.title[0]) || 'Untitled',
+      journal: (data['container-title'] && data['container-title'][0]) || '',
+      volume: data.volume || '',
+      issue: data.issue || '',
+      pages: data.page || '',
+      doi: rawDoi,
+      abstract: (data.abstract || '').replace(/<[^>]*>/g, '')
+    };
+    await saveReferenceToDB(newRef);
+    selectedRefId = newRef.id;
+    document.getElementById('doiInput').value = '';
+    closeModal('doiModal');
+    showToast('Imported successfully via DOI!');
+  } catch (err) {
+    alert('Failed to fetch DOI. Verify the DOI string and internet connection.');
+  }
+}
+
+/* ==========================================================================
+   5. RIS / BIBTEX IMPORT & EXPORT (EndNote Compatibility)
+   ========================================================================== */
+function exportRIS() {
+  const lines = references.map(r => [
+    `TY  - ${r.type === 'book' ? 'BOOK' : r.type === 'conference' ? 'CONF' : 'JOUR'}`,
+    ...parseAuthors(r.authors).map(a => `AU  - ${a}`),
+    `PY  - ${r.year}`,
+    `TI  - ${r.title}`,
+    r.journal ? `JO  - ${r.journal}` : '',
+    r.volume ? `VL  - ${r.volume}` : '',
+    r.issue ? `IS  - ${r.issue}` : '',
+    r.pages ? `SP  - ${r.pages}` : '',
+    r.doi ? `DO  - ${r.doi}` : '',
+    'ER  - '
+  ].filter(Boolean).join('\n')).join('\n\n');
+
+  const blob = new Blob([lines], { type: 'application/x-research-info-systems' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'EndNote_Library_Export.ris';
+  a.click();
+}
+
+function handleImportFile(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = async (ev) => {
+    const text = ev.target.result;
+    const records = text.split(/ER\s*-/).filter(r => r.trim());
+    let count = 0;
+    for (const rec of records) {
+      const authors = [...rec.matchAll(/AU\s*-\s*(.+)/g)].map(m => m[1].trim()).join('; ');
+      const title = (rec.match(/(?:TI|T1)\s*-\s*(.+)/) || [])[1]?.trim();
+      const year = (rec.match(/(?:PY|Y1)\s*-\s*(\d{4})/) || [])[1]?.trim();
+      const journal = (rec.match(/(?:JO|T2|JF)\s*-\s*(.+)/) || [])[1]?.trim();
+      const doi = (rec.match(/DO\s*-\s*(.+)/) || [])[1]?.trim();
+      if (title) {
+        await saveReferenceToDB({
+          id: 'ref_' + Date.now() + '_' + count++,
+          type: 'journal',
+          authors: authors || 'Unknown',
+          year: year || 'n.d.',
+          title, journal: journal || '', doi: doi || ''
+        });
+      }
+    }
+    showToast(`Imported ${count} references from file`);
+  };
+  reader.readAsText(file);
+}
+
+/* ==========================================================================
+   6. INSERT CITATION WORKFLOW (Lightweight Alternative to CWYW)
+   ========================================================================== */
+function openInsertCitationModal() {
+  openModal('insertCiteModal');
+  renderQuickCiteList();
+  document.getElementById('quickCiteSearch').focus();
+}
+
+function renderQuickCiteList() {
+  const q = document.getElementById('quickCiteSearch').value.toLowerCase();
+  const style = document.getElementById('styleSelector').value;
+  const container = document.getElementById('quickCiteResults');
+  container.innerHTML = '';
+
+  references.forEach((ref, idx) => {
+    const hay = `${ref.authors} ${ref.year} ${ref.title}`.toLowerCase();
+    if (q && !hay.includes(q)) return;
+    const { inText, bib } = formatCitation(ref, style, idx + 1);
+    const card = document.createElement('div');
+    card.style.cssText = 'border:1px solid #cbd5e1;border-radius:8px;padding:10px;display:flex;justify-content:space-between;align-items:center;gap:10px;';
+    card.innerHTML = `
+      <div style="flex:1;">
+        <div style="font-weight:600;font-size:0.86rem;">${ref.title}</div>
+        <div style="font-size:0.78rem;color:#64748b;">${ref.authors} (${ref.year})</div>
+      </div>
+      <div style="display:flex;gap:6px;">
+        <button class="btn-cite" onclick="copyRawText('${inText.replace(/'/g, "\\'")}')">Copy ${inText}</button>
+        <button onclick="copyRawText('${bib.replace(/'/g, "\\'")}')">Copy Full</button>
+      </div>
+    `;
+    container.appendChild(card);
+  });
+}
+
+/* Utilities */
+function switchTab(tabId, btn) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById(tabId).classList.add('active');
+}
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+function copyText(elId) { copyRawText(document.getElementById(elId).textContent); }
+function copyRawText(txt) {
+  navigator.clipboard.writeText(txt);
+  showToast(`Copied: ${txt.slice(0, 45)}...`);
+}
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.style.display = 'block';
+  setTimeout(() => t.style.display = 'none', 2600);
+}
+
+initDB();
+</script>
+</body>
+</html>
