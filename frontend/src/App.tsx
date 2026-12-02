@@ -895,19 +895,19 @@ function DetailPanel({
             </section>
             
             {/* Abstract */}
-            {ref.abstract && (
+            {selectedRef.abstract && (
               <section className="bg-gray-50 rounded-xl p-5">
                 <h3 className="font-semibold text-gray-900 mb-3 flex items-center gap-2">
                   <FileText className="w-5 h-5 text-green-600" />
                   الملخص
                 </h3>
-                <p className="text-sm text-gray-700 whitespace-pre-wrap">{ref.abstract}</p>
+                <p className="text-sm text-gray-700 whitespace-pre-wrap">{selectedRef.abstract}</p>
               </section>
             )}
             
             {/* Notes & Keywords */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {ref.keywords && (
+              {selectedRef.keywords && (
               <section className="bg-gray-50 rounded-xl p-5">
                 <h3 className="font-semibold text-gray-900 mb-3 flex items-center gap-2">
                   <Tags className="w-5 h-5 text-purple-600" />
@@ -1269,9 +1269,9 @@ export default function App() {
   }, [refs])
   
   // Handlers
-  const formatAuthor = (ref: Reference) => {
-    if (!ref.authors?.length) return 'مؤلف غير محدد'
-    return ref.authors.map(a => {
+  const formatAuthor = (reference: Reference) => {
+    if (!reference.authors?.length) return 'مؤلف غير محدد'
+    return reference.authors.map(a => {
       if (a.full) return a.full
       return [a.last, a.first, a.middle].filter(Boolean).join(' ')
     }).join(', ')
@@ -1291,22 +1291,22 @@ export default function App() {
     else setSelectedIds(new Set(refs.map(r => r.id)))
   }
   
-  const handleRowClick = (ref: Reference) => {
-    setSelectedRef(ref)
+  const handleRowClick = (reference: Reference) => {
+    setSelectedRef(reference)
     // Load inline citation
-    citationsApi.inline(ref.id, citationStyle).then(r => setInlineCitation(r.data.citation))
+    citationsApi.inline(reference.id, citationStyle).then(r => setInlineCitation(r.data.citation))
   }
   
-  const handleEdit = (ref: Reference) => {
-    setEditingRef({ ...ref })
+  const handleEdit = (reference: Reference) => {
+    setEditingRef({ ...reference })
   }
   
-  const handleDelete = (ref: Reference) => {
-    if (!window.confirm(`هل تريد حذف "${ref.title}"؟`)) return
-    refsApi.delete(ref.id).then(() => {
-      setRefs(prev => prev.filter(r => r.id !== ref.id))
-      setSelectedIds(prev => { const n = new Set(prev); n.delete(ref.id); return n })
-      if (selectedRef?.id === ref.id) setSelectedRef(null)
+  const handleDelete = (reference: Reference) => {
+    if (!window.confirm(`هل تريد حذف "${reference.title}"؟`)) return
+    refsApi.delete(reference.id).then(() => {
+      setRefs(prev => prev.filter(r => r.id !== reference.id))
+      setSelectedIds(prev => { const n = new Set(prev); n.delete(reference.id); return n })
+      if (selectedRef?.id === reference.id) setSelectedRef(null)
       toast.success('تم الحذف')
     }).catch(() => toast.error('فشل الحذف'))
   }
