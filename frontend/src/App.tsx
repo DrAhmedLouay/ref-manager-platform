@@ -9,6 +9,7 @@ import {
   groupsApi,
   citationsApi,
   importExportApi,
+  type Author,
 } from './api'
 
 const cn = (...inputs: any[]) => twMerge(clsx(inputs))

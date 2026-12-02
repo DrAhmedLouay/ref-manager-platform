@@ -15,6 +15,8 @@ class ErrorBoundary extends React.Component<{ children: React.ReactNode }, { has
 
   render() {
     if (this.state.hasError) {
+      // Log error for debugging (will appear in browser console)
+      console.error('React Error Boundary caught error:', this.state.error);
       return (
         <div className="min-h-screen flex items-center justify-center bg-gray-50">
           <div className="text-center">
