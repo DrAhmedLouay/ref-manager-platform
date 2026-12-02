@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react'
 import {
-  Plus, Search, Trash2, Edit3, Upload, FileText, Quote, Save, Download, Folder, File, ChevronRight, ChevronLeft, X, Link, Filter, RefreshCw, Copy, Check, Eye, Paperclip, MoreVertical, Settings, Tags, Library, Star, Home, Archive, AlertCircle, HelpCircle, LayoutDashboard, List, Grid, SortAsc, SortDesc, ChevronDown, ChevronUp, Database, Zap, Calendar, Book, Users, GraduationCap, Globe, Award, Video, ExternalLink
+  Plus, Search, Trash2, Edit3, Upload, FileText, Quote, Save, Download, Folder, File, ChevronRight, ChevronLeft, X, Link, Filter, RefreshCw, Copy, Check, Eye, Paperclip, MoreVertical, Settings, Tags, Library, Star, Home, Archive, AlertCircle, HelpCircle, LayoutDashboard, List, Grid, SortAsc, SortDesc, ChevronDown, ChevronUp, Database, Zap, Calendar, Book, Users, GraduationCap, Globe, Award, Video, ExternalLink, ArrowUpRight
 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { clsx } from 'clsx'
@@ -874,10 +874,10 @@ function DetailPanel({
                   ['ISBN', selectedRef.isbn || '—'],
                   ['ISSN', selectedRef.issn || '—'],
                   ['الرابط', selectedRef.url ? (
-                    <a href={selectedRef.url} target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline flex items-center gap-1">
-                      <ExternalLink className="w-3 h-3" />
-                      فتح الرابط
-                    </a>
+                      <a href={selectedRef.url} target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline flex items-center gap-1">
+                        <ArrowUpRight className="w-3 h-3" />
+                        فتح الرابط
+                      </a>
                   ) : '—'],
                 ].map(([label, value], i) => (
                   <div key={i} className="p-3 bg-white rounded-lg border border-gray-100">
