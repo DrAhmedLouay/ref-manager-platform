@@ -567,25 +567,25 @@ function ReferenceTable({
   selectedIds: Set<number>;
   onSelect: (id: number) => void;
   onSelectAll: () => void;
-  onRowClick: (ref: Reference) => void;
-  onEdit: (ref: Reference) => void;
-  onDelete: (ref: Reference) => void;
-  onFileUpload: (ref: Reference, file: File) => void;
+  onRowClick: (reference: Reference) => void;
+  onEdit: (reference: Reference) => void;
+  onDelete: (reference: Reference) => void;
+  onFileUpload: (reference: Reference, file: File) => void;
   viewMode: 'table' | 'card';
-  formatAuthor: (ref: Reference) => string;
+  formatAuthor: (reference: Reference) => string;
 }) {
   if (viewMode === 'card') {
     return (
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 p-4">
-        {refs.map(ref => (
+        {refs.map(reference => (
           <ReferenceCard 
-            key={ref.id} 
-            reference={ref}
-            selected={selectedIds.has(ref.id)}
-            onSelect={() => onSelect(ref.id)}
-            onClick={() => onRowClick(ref)}
-            onEdit={() => onEdit(ref)}
-            onDelete={() => onDelete(ref)}
+            key={reference.id} 
+            reference={reference}
+            selected={selectedIds.has(reference.id)}
+            onSelect={() => onSelect(reference.id)}
+            onClick={() => onRowClick(reference)}
+            onEdit={() => onEdit(reference)}
+            onDelete={() => onDelete(reference)}
             onFileUpload={onFileUpload}
             formatAuthor={formatAuthor}
           />
@@ -617,63 +617,70 @@ function ReferenceTable({
           </tr>
         </thead>
         <tbody className="divide-y divide-gray-100">
-          {refs.map(ref => (
+          {refs.map(reference => (
             <tr 
-              key={ref.id} 
+              key={reference.id} 
               className={cn(
                 'hover:bg-gray-50 transition-colors cursor-pointer',
-                selectedIds.has(ref.id) && 'bg-blue-50'
+                selectedIds.has(reference.id) && 'bg-blue-50'
               )}
-              onClick={() => onRowClick(ref)}
+              onClick={() => onRowClick(reference)}
             >
               <td className="px-4 py-3">
                 <input
                   type="checkbox"
-                  checked={selectedIds.has(ref.id)}
-                  onChange={e => { e.stopPropagation(); onSelect(ref.id) }}
+                  checked={selectedIds.has(reference.id)}
+                  onChange={e => { e.stopPropagation(); onSelect(reference.id) }}
                   className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
                 />
               </td>
               <td className="px-4 py-3">
-                <div className="font-medium text-gray-900 truncate max-w-[300px]">{ref.title}</div>
-                {ref.doi && (
+                <div className="font-medium text-gray-900 truncate max-w-[300px]">{reference.title}</div>
+                {reference.doi && (
                   <div className="text-xs text-gray-500 mt-0.5 flex items-center gap-1">
                     <Link className="w-3 h-3" />
-                    <span className="truncate max-w-[250px]">{ref.doi}</span>
+                    <span className="truncate max-w-[250px]">{reference.doi}</span>
                   </div>
                 )}
-                {ref.abstract && (
-                  <div className="text-xs text-gray-500 mt-1 line-clamp-2">{ref.abstract}</div>
+                {reference.abstract && (
+                  <div className="text-xs text-gray-500 mt-1 line-clamp-2">{reference.abstract}</div>
                 )}
               </td>
               <td className="px-4 py-3 hidden md:table-cell">
-                <div className="text-sm text-gray-600 truncate max-w-[150px]">{formatAuthor(ref)}</div>
+                <div className="text-sm text-gray-600 truncate max-w-[150px]">{formatAuthor(reference)}</div>
               </td>
-              <td className="px-4 py-3 hidden lg:table-cell text-sm text-gray-600">
-                {ref.year || '—'}
+              <td className="px-4 py-3 hidden lg:table-cell">
+                {reference.year || '—'}
               </td>
-              <td className="px-4 py-3 hidden xl:table-cell text-sm text-gray-600 truncate max-w-[120px]">
-                {ref.journal || '—'}
+              <td className="px-4 py-3 hidden xl:table-cell">
+                {reference.journal || '—'}
               </td>
               <td className="px-4 py-3">
-                <Badge variant="blue" className="text-xs">
-                  {REF_TYPES.find(t => t.key === ref.ref_type)?.name || ref.ref_type}
-                </Badge>
+                <Badge variant="blue" className="text-xs">{REF_TYPES.find(t => t.key === reference.ref_type)?.name || reference.ref_type}</Badge>
               </td>
-              <td className="px-4 py-3 text-right">
-                <Badge variant={ref.files.length > 0 ? 'green' : 'default'} className="text-xs">
+              <td className="px-4 py-3 w-24 text-right">
+                <Badge variant={reference.files.length > 0 ? 'green' : 'default'} className="text-xs">
                   <Paperclip className="w-3 h-3 inline-block mr-1" />
-                  {ref.files.length}
+                  {reference.files.length}
                 </Badge>
               </td>
-              <td className="px-4 py-3 text-center">
-                <div className="flex items-center justify-center gap-1 opacity-0 hover:opacity-100 transition-opacity">
-                  <IconButton onClick={e => { e.stopPropagation(); onEdit(ref) }} title="تعديل" size="sm">
-                    <Edit3 className="w-4 h-4" />
+              <td className="px-4 py-3 w-16 text-center">
+                <div className="flex items-center justify-center gap-1">
+                  <IconButton onClick={e => { e.stopPropagation(); onEdit(reference) }} title="تعديل" size="sm">
+                    <Edit3 className="w-3.5 h-3.5" />
                   </IconButton>
-                  <IconButton onClick={e => { e.stopPropagation(); onDelete(ref) }} title="حذف" variant="danger" size="sm">
-                    <Trash2 className="w-4 h-4" />
+                  <IconButton onClick={e => { e.stopPropagation(); onDelete(reference) }} title="حذف" variant="danger" size="sm">
+                    <Trash2 className="w-3.5 h-3.5" />
                   </IconButton>
+                  <IconButton onClick={e => { e.stopPropagation(); onFileUpload(reference, new File([''], 'dummy')) }} title="ملفات" size="sm">
+                    <Paperclip className="w-3.5 h-3.5" />
+                  </IconButton>
+                  <input
+                    type="checkbox"
+                    checked={selectedIds.has(reference.id)}
+                    onChange={e => { e.stopPropagation(); onSelect(reference.id) }}
+                    className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
+                  />
                 </div>
               </td>
             </tr>
