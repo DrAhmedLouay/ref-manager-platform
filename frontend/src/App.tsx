@@ -307,7 +307,7 @@ function Sidebar({
       <div className="p-4 border-b border-gray-200">
         <div className="flex items-center gap-2">
           <div className="w-8 h-8 bg-gradient-to-br from-blue-600 to-purple-600 rounded-lg flex items-center justify-center">
-            <Citation className="w-5 h-5 text-white" />
+            <Library className="w-5 h-5 text-white" />
           </div>
           <span className="font-bold text-lg text-gray-900">RefManager</span>
         </div>
@@ -540,7 +540,7 @@ function Toolbar({
             <span>{selectedCount} مصدر محدد</span>
           </div>
           <Button onClick={onGenerateCitations} size="sm">
-            <Citation className="w-4 h-4" />
+            <Quote className="w-4 h-4" />
             توليد الاستشهادات
           </Button>
           <Button variant="ghost" size="sm" onClick={() => {}} title="إلغاء التحديد">
