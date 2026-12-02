@@ -460,13 +460,12 @@ function Toolbar({
               <RefreshCw className="w-4 h-4" />
             </Button>
             <Button variant="outline" size="sm" onClick={onImport} title="استيراد">
-              <Import className="w-4 h-4" />
+              <Upload className="w-4 h-4" />
             </Button>
             <div className="relative">
-              <Button variant="outline" size="sm" onClick={() => {}} title="تصدير">
-                <Export className="w-4 h-4" />
-                <ChevronDown className="w-3.5 h-3.5" />
-              </Button>
+            <Button variant="outline" size="sm" onClick={() => {}} title="تصدير">
+              <Download className="w-4 h-4" />
+            </Button>
               <div className="absolute right-0 top-full mt-1 w-36 bg-white rounded-lg shadow-lg border border-gray-200 py-1 z-30 animate-in fade-in-0 zoom-in-95 duration-100">
                 <button onClick={() => onExport('ris')} className="w-full px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 flex items-center gap-2">
                   <FileText className="w-4 h-4" />
