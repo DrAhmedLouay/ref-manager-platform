@@ -127,7 +127,7 @@
       <input type="file" id="importFile" accept=".ris,.bib" style="display:none" onchange="handleImportFile(event)" />
       <button onclick="exportRIS()">📤 Export RIS</button>
       <button class="btn-cite" onclick="openInsertCitationModal()">❝ Insert Citation</button>
-      <button class="btn-primary" onclick="exportDocx()" style="background: #10b981; border-color: #10b981; margin-left: 8px;">📄 Export Word (.docx)</button>
+      <button class="btn-primary" onclick="exportDocx()" style="background:#059669; border-color:#059669; margin-left:8px;">📄 Export Word (.docx)</button>
     </div>
   </header>
 
@@ -213,7 +213,7 @@
             <option value="book">Book</option>
             <option value="conference">Conference Paper</option>
             <option value="thesis">Thesis / Dissertation</option>
-            <option value="website">Web Page</option>
+            <option value="webpage">Web Page</option>
           </select>
           <label>Authors (separated by semicolon ; e.g., Ahmed, A. L.; Alwan, Z.)</label>
           <input type="text" id="editAuthors" required />
@@ -264,7 +264,7 @@
           <option value="thesis">Thesis / Dissertation</option>
           <option value="webpage">Web Page</option>
         </select>
-        <label>Authors (use ; between authors, e.g., Smith, J.; Doe, A.)</label>
+        <label>Authors (use ; between authors, e.g., Ahmed, A. L.; Alwan, Z.)</label>
         <input type="text" id="newAuthors" placeholder="Ahmed, A. L.; Alwan, Z." required />
         <label>Year</label>
         <input type="text" id="newYear" placeholder="2026" required />
@@ -332,7 +332,6 @@
       renderInspector();
     }
 
-    // Load references
     async function loadRefs() {
       const refsData = [
         {
@@ -405,7 +404,7 @@
       const tbody = document.getElementById('refTableBody');
       if (!tbody) return;
       tbody.innerHTML = '';
-      refs.forEach(r => {
+      refs.forEach(ref => {
         const tr = document.createElement('tr');
         tr.innerHTML = `
           <td>${ref.id}</td>
@@ -422,28 +421,35 @@
     function renderInspector() {
       const ref = refs.find(r => r.id === selectedRefId);
       const detailPanel = document.getElementById('previewContent');
+      const noSelectionMsg = document.getElementById('noSelectionMsg');
+
       if (!ref) {
-        document.getElementById('noSelectionMsg').style.display = 'block';
-        document.getElementById('previewContent').style.display = 'none';
+        previewContent.style.display = 'none';
+        noSelectionMsg.style.display = 'block';
         return;
       }
-      document.getElementById('noSelectionMsg').style.display = 'none';
-      document.getElementById('previewContent').style.display = 'flex';
-      
+
+      noSelectionMsg.style.display = 'none';
+      previewContent.style.display = 'flex';
+
       const style = document.getElementById('styleSelector')?.value || 'APA';
-      const citation = formatCitation(ref, style);
-      
-      document.getElementById('citationText').textContent = formatted.inText;
+      const formatted = formatCitation(ref, style);
+
+      document.getElementById('inTextPreview').textContent = formatted.inText;
       document.getElementById('bibPreview').textContent = formatted.bib;
-      
+      document.getElementById('abstractPreview').textContent = ref.abstract || 'لا يوجد ملخص متاح.';
+
       document.getElementById('editType').value = ref.ref_type || 'article';
-      document.getElementById('editAuthors').value = (ref.authors || []).map(a => `${a.last}, ${a.first}`).join('; ');
+      document.getElementById('editAuthors').value = (ref.authors || []).map(a => `${a.last || ''}, ${a.first || ''}`).join('; ');
       document.getElementById('editTitle').value = ref.title || '';
       document.getElementById('editYear').value = ref.year || '';
       document.getElementById('editJournal').value = ref.journal || '';
       document.getElementById('editVolume').value = ref.volume || '';
+      document.getElementById('editIssue').value = ref.issue || '';
       document.getElementById('editPages').value = ref.pages || '';
       document.getElementById('editDoi').value = ref.doi || '';
+      document.getElementById('editGroup').value = ref.group || '';
+      document.getElementById('editAbstract').value = ref.abstract || '';
     }
 
     function formatAuthors(authors) {
@@ -453,25 +459,43 @@
 
     function formatCitation(ref, style) {
       const authors = ref.authors || [];
-      const last = authors[0]?.last || 'Unknown';
+      const firstAuthor = authors[0]?.last || 'Unknown';
       const year = ref.year || 'n.d.';
       const title = ref.title || 'Untitled';
       const journal = ref.journal || '';
-      
+      const vol = ref.volume || '';
+      const issue = ref.issue ? `(${ref.issue})` : '';
+      const pages = ref.pages ? `, ${ref.pages}` : '';
+      const doi = ref.doi ? ` https://doi.org/${ref.doi.replace(/^https?:\/\/doi\.org\//, '')}` : '';
+
+      let inText = '', bib = '';
+
       switch (style) {
         case 'APA':
-          return `${authors.map(a => `${a.last}, ${a.first.charAt(0)}.`).join(', ')} (${year}). ${title}. ${journal}.`;
-        case 'IEEE':
-          return `[${index + 1}] ${authors.join(', ')}, "${title}", ${journal}, ${year}.`;
+          inText = authors.length > 2 ? `(${authors[0].last || 'Unknown'} et al., ${year})` :
+                   authors.length === 2 ? `(${authors[0].last || 'Unknown'}, ${authors[1].last || 'Unknown'}, ${year})` :
+                     `(${authors[0].last || 'Unknown'}, ${year})`;
+          bib = `${authors.map(a => `${a.last || 'Unknown'}, ${a.first || ''}`).join(', ')} (${year}). ${title}. ${journal}.`;
+          break;
         case 'MLA':
-          return `${authors[0]?.last || 'Unknown'}, ${authors[0]?.first || ''}. "${title}". ${journal}, ${year}.`;
+          inText = `(${authors[0]?.last || 'Unknown'}, ${year})`;
+          bib = `${authors[0]?.last || 'Unknown'}, ${authors[0]?.first || ''}. "${title}". ${journal}, ${year}.`;
+          break;
         case 'Chicago':
-          return `${authors[0]?.last || 'Unknown'}, ${authors[0]?.first || ''}. "${title}". ${journal}, ${year}.`;
+          inText = `(${authors[0]?.last || 'Unknown'}, ${year})`;
+          bib = `${authors[0]?.last || 'Unknown'}, ${authors[0]?.first || ''}. "${title}". ${journal}, ${year}.`;
+          break;
+        case 'IEEE':
+          inText = `[${index + 1}]`;
+          bib = `[${index + 1}] ${authors.join(', ')}, "${title}", ${journal}, ${vol ? 'vol. ' + vol + ', ' : ''}${ref.pages ? 'pp. ' + ref.pages + ', ' : ''}${year}.${doi}`;
+          break;
         case 'Vancouver':
-          return `${index + 1}. ${authors.join(', ')}. ${title}. ${journal}. ${year}.`;
-        default:
-          return `${authors.map(a => `${a.last}, ${a.first}`).join(', ')} (${year}). ${title}. ${journal}.`;
+          inText = `(${index + 1})`;
+          bib = `${index + 1}. ${authors.join(', ')}. ${title}. ${journal}. ${year};${vol}${issue}:${ref.pages || ''}.${doi}`;
+          break;
       }
+
+      return { inText: inText.replace(/\s+/g, ' ').trim(), bib: bib.replace(/\s+/g, ' ').trim() };
     }
 
     function addNewReference(e) {
@@ -479,15 +503,18 @@
       const newRef = {
         id: 'ref_' + Date.now(),
         ref_type: document.getElementById('newType').value,
+        citation_key: document.getElementById('newCitationKey').value || `ref_${Date.now()}`,
         title: document.getElementById('newTitle').value,
         authors: parseAuthors(document.getElementById('newAuthors').value),
         year: document.getElementById('newYear').value,
-        journal: document.getElementById('newJournal').value,
-        volume: document.getElementById('newVolume').value,
-        issue: document.getElementById('newIssue').value,
-        pages: document.getElementById('newPages').value,
-        doi: document.getElementById('newDoi').value,
-        group: document.getElementById('editGroup').value || '',
+        month: document.getElementById('newMonth').value || '',
+        day: document.getElementById('newDay').value || '',
+        journal: document.getElementById('newJournal').value || '',
+        volume: document.getElementById('newVolume').value || '',
+        issue: document.getElementById('newIssue').value || '',
+        pages: document.getElementById('newPages').value || '',
+        doi: document.getElementById('newDoi').value || '',
+        language: 'en',
         created_at: new Date().toISOString(),
         updated_at: new Date().toISOString(),
         is_duplicate: false,
@@ -529,8 +556,7 @@
     }
 
     function deleteSelectedReference() {
-      if (!selectedRefId) return;
-      if (!confirm('Are you sure you want to delete this reference?')) return;
+      if (!selectedRefId || !confirm('Are you sure you want to delete this reference?')) return;
       refs = refs.filter(r => r.id !== selectedRefId);
       selectedRefId = null;
       renderTable();
@@ -538,10 +564,10 @@
       showToast('Reference deleted');
     }
 
-    function editRef(refId) {
-      selectedRefId = refId;
-      const ref = refs.find(r => r.id === refId);
+    function editRef(id) {
+      const ref = refs.find(r => r.id === id);
       if (!ref) return;
+      selectedRefId = ref.id;
       document.getElementById('editType').value = ref.ref_type;
       document.getElementById('editTitle').value = ref.title;
       document.getElementById('editAuthors').value = (ref.authors || []).map(a => `${a.last}, ${a.first}`).join('; ');
@@ -555,29 +581,6 @@
       openModal('editModal');
     }
 
-    function formatCitation(ref, style) {
-      const authors = ref.authors || [];
-      const firstAuthor = authors[0] || { last: 'Unknown', first: '' };
-      const year = ref.year || 'n.d.';
-      const title = ref.title || 'Untitled';
-      const journal = ref.journal || '';
-      
-      switch (style) {
-        case 'APA':
-          return `${authors.map(a => `${a.last}, ${a.first.charAt(0)}.`).join(', ')} (${year}). ${title}. ${journal}.`;
-        case 'IEEE':
-          return `[${index + 1}] ${authors.join(', ')}, "${ref.title}", ${journal}, ${vol ? 'vol. ' + vol + ', ' : ''}${pages ? 'pp. ' + ref.pages + ', ' : ''}${year}.${doi}`;
-        case 'MLA':
-          return `${authors[0]?.last || 'Unknown'}, ${authors[0]?.first || ''}. "${ref.title}". ${journal}, ${year}.`;
-        case 'Chicago':
-          return `${authors[0]?.last || 'Unknown'}, ${authors[0]?.first || ''}. "${ref.title}". ${journal}, ${year}.`;
-        case 'Vancouver':
-          return `${authors[0]?.last || 'Unknown'}, ${authors[0]?.first || ''}. ${title}. ${journal}. ${year};${vol}${issue}:${ref.pages || ''}.${doi}`;
-        default:
-          return `${authors.map(a => `${a.last}, ${a.first}`).join(', ')} (${year}). ${title}. ${journal}.`;
-      }
-    }
-
     function openInsertCitationModal() {
       openModal('insertCiteModal');
       renderQuickCiteList();
@@ -588,7 +591,7 @@
       if (!container) return;
       container.innerHTML = '';
       refs.forEach((ref, index) => {
-        const formatted = formatCitation(ref, citationStyle, index + 1);
+        const formatted = formatCitation(ref, citationStyle);
         const card = document.createElement('div');
         card.className = 'citation-card';
         card.innerHTML = `
@@ -605,12 +608,21 @@
       });
     }
 
-    function openInsertCitationModal() {
-      openModal('insertCiteModal');
-      renderQuickCiteList();
+    function copyCitation(text) {
+      navigator.clipboard.writeText(text).then(() => {
+        showToast('Citation copied to clipboard');
+      });
     }
 
-    function copyCitation(text) {
+    function copyCitationToClipboard() {
+      if (!selectedRefId) return;
+      const ref = refs.find(r => r.id === selectedRefId);
+      if (!ref) return;
+      const formatted = formatCitation(ref, citationStyle);
+      copyCitation(formatted.inText);
+    }
+
+    function copyCitationToClipboard(text) {
       navigator.clipboard.writeText(text).then(() => {
         showToast('Citation copied to clipboard');
       });
@@ -621,20 +633,8 @@
       renderQuickCiteList();
     }
 
-    function switchTab(tabId, btn) {
-      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-      document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
-      btn.classList.add('active');
-      document.getElementById(tabId).classList.add('active');
-    }
-
-    function openModal(id) {
-      document.getElementById(id).classList.add('open');
-    }
-
-    function closeModal(id) {
-      document.getElementById(id).classList.remove('open');
-    }
+    function openModal(id) { document.getElementById(id).classList.add('open'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
 
     function showToast(message) {
       const toast = document.getElementById('toast');
