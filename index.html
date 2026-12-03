@@ -125,9 +125,11 @@
       <button onclick="openModal('doiModal')">🔍 Import by DOI</button>
       <button onclick="document.getElementById('importFile').click()">📥 Import RIS/BibTeX</button>
       <input type="file" id="importFile" accept=".ris,.bib" style="display:none" onchange="handleImportFile(event)" />
+      <button onclick="openModal('wordModal')">📄 Import Word (.docx)</button>
+      <input type="file" id="importWordFile" accept=".docx" style="display:none" onchange="handleWordFileImport(event)" />
       <button onclick="exportRIS()">📤 Export RIS</button>
       <button class="btn-cite" onclick="openInsertCitationModal()">❝ Insert Citation</button>
-      <button class="btn-primary" onclick="exportDocx()" style="background:#059669; border-color:#059669; margin-left:8px;">📄 Export Word (.docx)</button>
+      <button class="btn-primary" onclick="exportDocx()" style="background:#10b981; border-color:#10b981; margin-left:8px;">📤 Export Word (.docx)</button>
     </div>
   </header>
 
@@ -280,8 +282,6 @@
         <input type="text" id="newPages" />
         <label>DOI / URL</label>
         <input type="text" id="newDoi" placeholder="10.1016/j.autcon.2026.105123" />
-        <label>Attach PDF File (Stored Locally in IndexedDB)</label>
-        <input type="file" id="newPdfFile" accept="application/pdf" />
         <div style="display:flex;gap:8px;margin-top:8px;">
           <button type="button" onclick="closeModal('addModal')">Cancel</button>
           <button type="submit" class="btn-primary">Add Reference</button>
@@ -310,6 +310,33 @@
       </div>
       <input type="text" id="quickCiteSearch" placeholder="Type author, year, or title to search..." oninput="renderQuickCiteList()" />
       <div id="quickCiteResults" style="max-height:340px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;"></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="wordModal">
+    <div class="modal" style="width:600px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h3>📄 Import Word Document (.docx)</h3>
+        <button onclick="closeModal('wordModal')">✕</button>
+      </div>
+      <div style="padding:20px 0;">
+        <p>Select a Word document to import and add citations to:</p>
+        <div style="border:2px dashed #cbd5e1;padding:20px;border-radius:8px;text-align:center;cursor:pointer;" onclick="document.getElementById('importWordFile').click()">
+          <div style="font-size:48px;">📄</div>
+          <p style="margin-top:10px;font-weight:600;">Choose Word Document</p>
+          <p style="font-size:0.85rem;color:#64748b;">Supports .docx files</p>
+        </div>
+        <input type="file" id="importWordFile" accept=".docx" style="display:none" onchange="handleWordFileImport(event)" />
+      </div>
+      <div style="margin-top:20px;">
+        <h4 style="font-size:0.875rem;color:#475569;">How to use:</h4>
+        <ol style="font-size:0.85rem;color:#64748b;line-height:1.6;">
+          <li>Upload a Word document (.docx)</td>
+          <li>Select references to insert into the document</td>
+          <li>Click "Insert Citation" to add citations to the document</td>
+          <li>Click "Export Word" to download the updated document</td>
+        </ol>
+      </div>
     </div>
   </div>
 
@@ -437,10 +464,9 @@
 
       document.getElementById('inTextPreview').textContent = formatted.inText;
       document.getElementById('bibPreview').textContent = formatted.bib;
-      document.getElementById('abstractPreview').textContent = ref.abstract || 'لا يوجد ملخص متاح.';
 
       document.getElementById('editType').value = ref.ref_type || 'article';
-      document.getElementById('editAuthors').value = (ref.authors || []).map(a => `${a.last || ''}, ${a.first || ''}`).join('; ');
+      document.getElementById('editAuthors').value = (ref.authors || []).map(a => `${a.last}, ${a.first}`).join('; ');
       document.getElementById('editTitle').value = ref.title || '';
       document.getElementById('editYear').value = ref.year || '';
       document.getElementById('editJournal').value = ref.journal || '';
@@ -473,9 +499,13 @@
       switch (style) {
         case 'APA':
           inText = authors.length > 2 ? `(${authors[0].last || 'Unknown'} et al., ${year})` :
-                   authors.length === 2 ? `(${authors[0].last || 'Unknown'}, ${authors[1].last || 'Unknown'}, ${year})` :
-                     `(${authors[0].last || 'Unknown'}, ${year})`;
-          bib = `${authors.map(a => `${a.last || 'Unknown'}, ${a.first || ''}`).join(', ')} (${year}). ${title}. ${journal}.`;
+                   authors.length === 2 ? `(${authors[0].last || 'Unknown'} and ${authors[1].last || 'Unknown'}, ${year})` :
+                   `(${authors[0].last || 'Unknown'}, ${year})`;
+          bib = `${authors.map(a => `${a.last}, ${a.first}`).join(', ')} (${year}). ${title}. ${journal}.`;
+          break;
+        case 'IEEE':
+          inText = `[${index + 1}]`;
+          bib = `[${index + 1}] ${authors.join(', ')}, "${title}", ${journal}, ${vol ? 'vol. ' + vol + ', ' : ''}${ref.pages ? 'pp. ' + ref.pages + ', ' : ''}${year}.${doi}`;
           break;
         case 'MLA':
           inText = `(${authors[0]?.last || 'Unknown'}, ${year})`;
@@ -484,10 +514,6 @@
         case 'Chicago':
           inText = `(${authors[0]?.last || 'Unknown'}, ${year})`;
           bib = `${authors[0]?.last || 'Unknown'}, ${authors[0]?.first || ''}. "${title}". ${journal}, ${year}.`;
-          break;
-        case 'IEEE':
-          inText = `[${index + 1}]`;
-          bib = `[${index + 1}] ${authors.join(', ')}, "${title}", ${journal}, ${vol ? 'vol. ' + vol + ', ' : ''}${ref.pages ? 'pp. ' + ref.pages + ', ' : ''}${year}.${doi}`;
           break;
         case 'Vancouver':
           inText = `(${index + 1})`;
@@ -507,14 +533,12 @@
         title: document.getElementById('newTitle').value,
         authors: parseAuthors(document.getElementById('newAuthors').value),
         year: document.getElementById('newYear').value,
-        month: document.getElementById('newMonth').value || '',
-        day: document.getElementById('newDay').value || '',
-        journal: document.getElementById('newJournal').value || '',
-        volume: document.getElementById('newVolume').value || '',
-        issue: document.getElementById('newIssue').value || '',
-        pages: document.getElementById('newPages').value || '',
-        doi: document.getElementById('newDoi').value || '',
-        language: 'en',
+        journal: document.getElementById('newJournal').value,
+        volume: document.getElementById('newVolume').value,
+        issue: document.getElementById('newIssue').value,
+        pages: document.getElementById('newPages').value,
+        doi: document.getElementById('newDoi').value,
+        group: document.getElementById('editGroup').value || '',
         created_at: new Date().toISOString(),
         updated_at: new Date().toISOString(),
         is_duplicate: false,
@@ -608,6 +632,11 @@
       });
     }
 
+    function openInsertCitationModal() {
+      openModal('insertCiteModal');
+      renderQuickCiteList();
+    }
+
     function copyCitation(text) {
       navigator.clipboard.writeText(text).then(() => {
         showToast('Citation copied to clipboard');
@@ -622,19 +651,20 @@
       copyCitation(formatted.inText);
     }
 
-    function copyCitationToClipboard(text) {
-      navigator.clipboard.writeText(text).then(() => {
-        showToast('Citation copied to clipboard');
-      });
+    function switchTab(tabId, btn) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById(tabId).classList.add('active');
     }
 
-    function openInsertCitationModal() {
-      openModal('insertCiteModal');
-      renderQuickCiteList();
+    function openModal(id) {
+      document.getElementById(id).classList.add('open');
     }
 
-    function openModal(id) { document.getElementById(id).classList.add('open'); }
-    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
 
     function showToast(message) {
       const toast = document.getElementById('toast');
