@@ -5,10 +5,10 @@ on:
     branches: [main]
   workflow_dispatch:
 
-  permissions:
-    contents: read 
-    pages: write
-    id-token: write
+permissions:
+  contents: read
+  pages: write
+  id-token: write
 
 concurrency:
   group: pages
@@ -17,15 +17,15 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    steps: 
+    steps:
       - uses: actions/checkout@v4
       - name: Prepare static site
-         run: |
-           mkdir -p site
-           cp index.html site/
+        run: |
+          mkdir -p site
+          cp index.html site/
       - uses: actions/upload-pages-artifact@v3
-         with:
-          pati: site
+        with:
+          path: site
 
   deploy:
     needs: build
@@ -33,6 +33,6 @@ jobs:
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
-    steps: 
+    steps:
       - id: deployment
-        uses: actions/deploy-pages@4
+        uses: actions/deploy-pages@v4
