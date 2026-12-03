@@ -3,316 +3,74 @@
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>RefManager Pro - Word Add-in</title>
-  <link rel="stylesheet" href="https://drahmedlouay.github.io/ref-manager-platform/word-addin/assets/styles.css"/>
-  <script src="https://appsforoffice.microsoft.com/lib/1.1/hosted/office.js"></script>
-  <style>
-  .loading {
-    display: inline-block;
-    width: 14px;
-    height: 14px;
-    border: 2px solid currentColor;
-    border-right-color: transparent;
-    border-radius: 50%;
-    animation: spin 0.8s linear infinite;
-    margin-right: 6px;
-    vertical-align: middle;
-  }
-  @keyframes spin {
-    to { transform: rotate(360deg); }
-  }
-  </style>
+  <title>RefManager Platform</title>
+  <link rel="stylesheet" href="https://drahmedlouay.github.io/ref-manager-platform/frontend/src/App.css"/>
 </head>
 <body>
-  <div class="addin-container">
-    <!-- Header -->
-    <header class="addin-header">
-      <div class="brand">
-        <span class="logo">📚</span>
-        <span class="title">RefManager Pro</span>
-        <span class="subtitle">Word Add-in</span>
-      </div>
-      <div class="header-actions">
-        <select id="styleSelector" title="Citation Style" aria-label="Citation Style">
-          <option value="APA">APA 7th</option>
-          <option value="IEEE">IEEE</option>
-          <option value="HARVARD">Harvard</option>
-          <option value="CHICAGO">Chicago</option>
-          <option value="VANCOUVER">Vancouver</option>
-        </select>
-        <button id="refreshBtn" class="btn-icon" title="Refresh Library" aria-label="Refresh Library">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M23 4v6h-6"></path>
-            <path d="M1 20v-6h6"></path>
-            <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
-          </svg>
-        </button>
-        <button id="openWebAppBtn" class="btn-secondary">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
-            <polyline points="15 3 21 3 21 9"></path>
-            <line x1="10" y1="14" x2="21" y2="3"></line>
-          </svg>
-          <span>Open Web App</span>
-        </button>
-      </div>
-    </header>
+  <div id="root"></div>
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone"></script>
+  <script type="text/babel">
+    // Import EndNote-like reference management functionality
+    import React, { useState, useEffect } from 'react';
 
-    <!-- Search Bar -->
-    <div class="search-bar">
-      <input type="text" id="searchInput" placeholder="Search references..." placeholder="Search by author, title, year..." aria-label="Search references"/>
-      <select id="typeFilter" aria-label="Filter by type">
-        <option value="ALL">All Types</option>
-        <option value="journal">Journal Article</option>
-        <option value="conference">Conference Paper</option>
-        <option value="book">Book</option>
-        <option value="thesis">Thesis</option>
-        <option value="webpage">Web Page</option>
-      </select>
-    </div>
+    // Mock data - in production this would come from API
+    const [references, setReferences] = useState([
+      { id: 1, title: "المعالجة اللغوية الطبيعية", authors: "أحمد, لؤي", year: 2024, journal: "المجلة العلمية", type: "article" },
+      { id: 2, title: "تعلم الآلة في الطب", authors: "محمد, علي", year: 2023, journal: "المجلة الطبية", type: "article" }
+    ]);
 
-    <!-- References List -->
-    <div class="references-list" id="referencesList" role="listbox" aria-label="References">
-      <div id="noSelectionMsg" class="empty-state">
-        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-          <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
-          <path d="M6.5 2H20v20"></path>
-          <path d="M6.5 2H20v20"></path>
-        </svg>
-        <p>Select a reference to insert citations</p>
-        <p class="hint">Click a reference in the list to select it</p>
-      </div>
-      <ul id="referencesListUl" role="listbox" aria-label="References"></ul>
-    </div>
-
-    <!-- Bottom Actions -->
-    <div class="bottom-actions">
-      <button id="insertCitationBtn" class="btn-primary" disabled>
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M15 4h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path>
-          <polyline points="14 2 14 8 20 8"></polyline>
-          <line x1="16" y1="13" x2="8" y2="13"></line>
-          <line x1="16" y1="17" x2="8" y2="17"></line>
-          <line x1="10" y1="9" x2="8" y2="11"></line>
-        </svg>
-        <span>Insert Citation</span>
-      </button>
-    </div>
-
-    <!-- Status Bar -->
-    <div class="status-bar" id="statusBar" aria-live="polite">
-      <span id="statusText">Ready</span>
-      <span id="refCount" class="ref-count">0 references</span>
-    </div>
-  </div>
-
-  <script src="https://appsforoffice.microsoft.com/lib/1.1/hosted/office.js"></script>
-  <script src="src/taskpane.js"></script>
-</body>
-</html>/**
- * RefManager Pro - Export to Word (.docx) functionality
- * Generates a complete .docx with formatted citations and bibliography
- */
-
-// Load docx.js from CDN
-const docxScript = document.createElement('script');
-docxScript.src = 'https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js';
-docxScript.onload = () => {
-    console.log('docx.js loaded');
-    initExportButton();
-};
-document.head.appendChild(docxScript);
-
-// Also load FileSaver for download
-const fileSaverScript = document.createElement('script');
-fileSaverScript.src = 'https://cdn.jsdelivr.net/npm/file-saver@2.0.5/dist/FileSaver.min.js';
-document.head.appendChild(fileSaverScript);
-
-// Add Export button to header
-function initExportButton() {
-    const headerActions = document.querySelector('.header-actions');
-    if (!headerActions) return;
-
-    const exportBtn = document.createElement('button');
-    exportBtn.id = 'exportDocxBtn';
-    exportBtn.className = 'btn-primary';
-    exportBtn.innerHTML = `
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-            <polyline points="7 10 12 15 17 10"></polyline>
-            <line x1="12" y1="15" x2="12" y2="3"></line>
-        </svg>
-        <span>Export Word</span>
-    `;
-    exportBtn.title = 'Export to Word (.docx)';
-    exportBtn.addEventListener('click', exportToWord);
-    
-    // Insert before the Open Web App button
-    const openWebAppBtn = document.getElementById('openWebAppBtn');
-    if (openWebAppBtn) {
-        headerActions.insertBefore(exportBtn, openWebAppBtn);
-    }
-}
-
-// Export to Word (.docx)
-async function exportToWord() {
-    const { Document, Packer, Paragraph, TextRun, HeadingLevel, AlignmentType, TabStopType, TabStopPosition } = docx;
-    
-    if (!window.references || window.references.length === 0) {
-        showToast('No references to export');
-        return;
+    function formatAuthors(authors) {
+      if (!authors || authors.length === 0) return "مؤلف غير محدد";
+      return authors.map(a => a.last ? a.last + ", " + (a.first || "") : a).join("; ");
     }
 
-    const style = document.getElementById('styleSelector')?.value || 'APA';
-    
-    // Show loading
-    const btn = document.getElementById('exportDocxBtn');
-    const originalText = btn.innerHTML;
-    btn.innerHTML = '<span class="loading"></span> Exporting...';
-    btn.disabled = true;
-
-    try {
-        const doc = new Document({
-            sections: [{
-                properties: {},
-                children: [
-                    // Title
-                    new Paragraph({
-                        children: [new TextRun({ text: 'Reference List', bold: true, size: 32 })],
-                        alignment: AlignmentType.CENTER,
-                        spacing: { after: 200 }
-                    }),
-                    
-                    // Style info
-                    new Paragraph({
-                        children: [
-                            new TextRun({ text: `Citation Style: ${style}`, italics: true, size: 20, color: '666666' })
-                        ],
-                        spacing: { after: 300 }
-                    }),
-
-                    // References
-                    ...window.references.flatMap((ref, index) => {
-                        const formatted = formatCitation(ref, style, index + 1);
-                        return [
-                            // Reference entry
-                            new Paragraph({
-                                children: [
-                                    new TextRun({ text: `${index + 1}. `, bold: true, size: 22 }),
-                                    new TextRun({ text: formatted.bib, size: 22 })
-                                ],
-                                spacing: { after: 150, line: 276 }
-                            )
-                        ];
-                    }),
-
-                    // In-text citations section
-                    new Paragraph({
-                        children: [new TextRun({ text: 'In-Text Citations', bold: true, size: 28 })],
-                        spacing: { before: 400, after: 200 }
-                    }),
-
-                    ...window.references.flatMap((ref, index) => {
-                        const formatted = formatCitation(ref, window.citationStyle || 'APA', index + 1);
-                        return [
-                            new Paragraph({
-                                children: [
-                                    new TextRun({ text: `[${index + 1}] `, bold: true, size: 22 }),
-                                    new TextRun({ text: formatted.inText, size: 22 })
-                                ],
-                                spacing: { after: 100 }
-                            )
-                        ];
-                    })
-                ]
-            }]
-        });
-
-        const blob = await Packer.toBlob(doc);
-        saveAs(blob, `RefManager_References_${new Date().toISOString().split('T')[0]}.docx`);
-        showToast('Word document exported successfully!');
-        
-    } catch (err) {
-        console.error('Export error:', err);
-        showToast('Export failed: ' + err.message);
-    } finally {
-        const btn = document.getElementById('exportDocxBtn');
-        if (btn) {
-            btn.innerHTML = originalText;
-            btn.disabled = false;
-        }
-    }
-}
-
-// Citation formatting (mirror from taskpane.js)
-function formatCitation(ref, style, indexNumber = 1) {
-    const authors = parseAuthors(ref.authors);
-    const firstAuthorSurname = authors[0]?.split(',')[0]?.trim() || 'Unknown';
-    const year = ref.year || 'n.d.';
-    const title = ref.title || 'Untitled';
-    const journal = ref.journal || '';
-    const vol = ref.volume || '';
-    const issue = ref.issue ? `(${ref.issue})` : '';
-    const pages = ref.pages ? `, ${ref.pages}` : '';
-    const doi = ref.doi ? ` https://doi.org/${ref.doi.replace(/^https?:\/\/doi\.org\//, '')}` : '';
-
-    let inText = '', bib = '';
-
-    switch (style) {
-        case 'IEEE':
-            inText = `[${arguments[2] || 1}]`;
-            bib = `[${arguments[2] || 1}] ${authors.join(', ')}, "${ref.title}," ${journal ? journal + ',' : ''} ${vol ? 'vol. ' + vol + ',' : ''} ${ref.pages ? 'pp. ' + ref.pages + ',' : ''} ${ref.year}.${ref.doi ? ' https://doi.org/' + ref.doi.replace(/^https?:\/\/doi\.org\//, '') : ''}`;
-            break;
-        case 'HARVARD':
-            inText = authors.length > 2 ? `(${authors[0].split(',')[0].trim()} et al., ${ref.year})` :
-                     authors.length === 2 ? `(${authors[0].split(',')[0].trim()} and ${authors[1].split(',')[0].trim()}, ${ref.year})` :
-                     `(${authors[0].split(',')[0].trim()}, ${ref.year})`;
-            bib = `${authors.join(', ')} (${ref.year}) '${ref.title}', ${journal}, ${vol}${ref.issue ? '(' + ref.issue + ')' : ''}${ref.pages ? ', ' + ref.pages : ''}.${ref.doi ? ' https://doi.org/' + ref.doi.replace(/^https?:\/\/doi\.org\//, '') : ''}`;
-            break;
-        case 'CHICAGO':
-            inText = authors.length > 3 ? `(${authors[0].split(',')[0].trim()} et al. ${ref.year})` : `(${authors[0].split(',')[0].trim()} ${ref.year})`;
-            bib = `${authors.join(', ')}. ${ref.year}. "${ref.title}." ${ref.journal} ${vol}${ref.issue ? '(' + ref.issue + ')' : ''}${ref.pages ? ', ' + ref.pages : ''}.${ref.doi ? ' https://doi.org/' + ref.doi.replace(/^https?:\/\/doi\.org\//, '') : ''}`;
-            break;
-        case 'VANCOUVER':
-            inText = `(${arguments[2] || 1})`;
-            bib = `${arguments[2] || 1}. ${authors.join(', ')}. ${title}. ${journal}. ${year};${vol}${issue}:${ref.pages || ''}.${doi}`;
-            break;
+    function formatCitation(ref, style) {
+      switch(style) {
         case 'APA':
+          return `${ref.authors?.map(a => a.last).join(', ')} (${ref.year}). ${ref.title}. ${ref.journal}.`;
+        case 'MLA':
+          return `${ref.authors?.map(a => a.last).join(', ')}. "${ref.title}". ${ref.journal}, ${ref.year}.`;
         default:
-            inText = authors.length > 2 ? `(${authors[0].split(',')[0].trim()} et al., ${year})` :
-                     authors.length === 2 ? `(${authors[0].split(',')[0].trim()} & ${authors[1].split(',')[0].trim()}, ${year})` :
-                     `(${authors[0].split(',')[0].trim()}, ${year})`;
-            bib = `${authors.join(', ')} (${year}). ${title}. ${journal ? journal + ',' : ''} ${vol}${issue}${pages}.${doi}`;
-            break;
+          return `${ref.authors?.map(a => a.last).join(', ')} (${ref.year}). ${ref.title}. ${ref.journal}.`;
+      }
     }
 
-    return { inText: inText.replace(/\s+/g, ' ').trim(), bib: bib.replace(/\s+/g, ' ').trim() };
-}
+    function App() {
+      const [style, setStyle] = useState('APA');
 
-function parseAuthors(authorStr) {
-    return (authorStr || 'Unknown').split(';').map(a => a.trim()).filter(Boolean);
-}
+      return (
+        <div style={{fontFamily: 'Arial, sans-serif', maxWidth: '800px', margin: '0 auto', padding: '20px'}}>
+          <h1>📚 RefManager Pro</h1>
+          
+          <div style="display: flex; gap: 10px; margin-bottom: 20px;">
+            <label>النمط:</select>
+            <select value={style} onChange={(e) => setStyle(e.target.value)}>
+              <option value="APA">APA 7th</option>
+              <option value="IEEE">IEEE</option>
+              <option value="HARVARD">Harvard</option>
+              <option value="CHICAGO">Chicago</option>
+              <option value="VANCOUVER">Vancouver</option>
+            </select>
+          </div>
 
-function showToast(message) {
-    let toast = document.getElementById('addinToast');
-    if (!toast) {
-        toast = document.createElement('div');
-        toast.id = 'addinToast';
-        toast.className = 'toast';
-        document.body.appendChild(toast);
+          <h2>المراجع</h2>
+          <ul>
+            {refs.map(ref => (
+              <li key={ref.id} style={{marginBottom: '10px', padding: '10px', border: '1px solid #ddd', borderRadius: '5px'}}>
+                <strong>{ref.title}</strong> - {ref.year}<br/>
+                {formatAuthors(ref.authors)}<br/>
+                {ref.journal}<br/>
+                <small>المقتبس: {formatCitation(ref, style)}</small>
+              </li>
+            ))}
+          </ul>
+        </div>
+      );
     }
-    toast.textContent = message;
-    toast.classList.add('show');
-    clearTimeout(toast._timeout);
-    toast._timeout = setTimeout(() => toast.classList.remove('show'), 2500);
-}
 
-// Initialize when DOM ready
-if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', () => {
-        setTimeout(initExportButton, 100);
-    });
-} else {
-    setTimeout(initExportButton, 100);
-}
-</script>
+    ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+  </script>
+</body>
+</html>
