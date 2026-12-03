@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>RefManager Pro - Word Add-in</title>
+  <link rel="stylesheet" href="https://drahmedlouay.github.io/ref-manager-platform/word-addin/assets/styles.css"/>
+  <script src="https://appsforoffice.microsoft.com/lib/1.1/hosted/office.js"></script>
+</head>
+<body>
+  <div class="addin-container">
+    <!-- Header -->
+    <header class="addin-header">
+      <div class="brand">
+        <span class="logo">📚</span>
+        <span class="title">RefManager Pro</span>
+        <span class="subtitle">Word Add-in</span>
+      </div>
+      <div class="header-actions">
+        <select id="styleSelector" title="Citation Style" aria-label="Citation Style">
+          <option value="APA">APA 7th</option>
+          <option value="IEEE">IEEE</option>
+          <option value="HARVARD">Harvard</option>
+          <option value="CHICAGO">Chicago</option>
+          <option value="VANCOUVER">Vancouver</option>
+        </select>
+        <button id="refreshBtn" class="btn-icon" title="Refresh Library" aria-label="Refresh Library">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M23 4v6h-6"></path>
+            <path d="M1 20v-6h6"></path>
+            <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Search Bar -->
+    <div class="search-bar">
+      <input type="text" id="searchInput" placeholder="Search references..." placeholder="Search by author, title, year..." aria-label="Search references"/>
+      <select id="typeFilter" aria-label="Filter by type">
+        <option value="ALL">All Types</option>
+        <option value="journal">Journal Article</option>
+        <option value="conference">Conference Paper</option>
+        <option value="book">Book</option>
+        <option value="thesis">Thesis</option>
+        <option value="webpage">Web Page</option>
+      </select>
+    </div>
+
+    <!-- References List -->
+    <div class="references-list" id="referencesList" role="listbox" aria-label="References">
+      <div id="noSelectionMsg" class="empty-state">
+        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+          <path d="M6.5 2H20v20"></path>
+          <path d="M6.5 2H20v20"></path>
+        </svg>
+        <p>Select a reference to insert citations</p>
+        <p class="hint">Click a reference in the list to select it</p>
+      </div>
+      <ul id="referencesListUl" role="listbox" aria-label="References"></ul>
+    </div>
+
+    <!-- Bottom Actions -->
+    <div class="bottom-actions">
+      <button id="insertCitationBtn" class="btn-primary" disabled>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M15 4h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path>
+          <polyline points="14 2 14 8 20 8"></polyline>
+          <line x1="16" y1="13" x2="8" y2="13"></line>
+          <line x1="16" y1="17" x2="8" y2="17"></line>
+          <line x1="10" y1="9" x2="8" y2="11"></line>
+        </svg>
+        <span>Insert Citation</span>
+      </button>
+      <button id="openWebAppBtn" class="btn-secondary">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+          <polyline points="15 3 21 3 21 9"></path>
+          <line x1="10" y1="14" x2="21" y2="3"></line>
+        </svg>
+        <span>Open Web App</span>
+      </button>
+    </div>
+
+    <!-- Status Bar -->
+    <div class="status-bar" id="statusBar" aria-live="polite">
+      <span id="statusText">Ready</span>
+      <span id="refCount" class="ref-count">0 references</span>
+    </div>
+  </div>
+
+  <script src="https://appsforoffice.microsoft.com/lib/1.1/hosted/office.js"></script>
+  <script src="src/taskpane.js"></script>
+</body>
+</html>
