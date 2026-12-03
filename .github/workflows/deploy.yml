@@ -26,12 +26,13 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
          with:
           pati: site
-    deploy:
+
+  deploy:
     needs: build
     runs-on: ubuntu-latest
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
-    steps:
+    steps: 
       - id: deployment
         uses: actions/deploy-pages@4
