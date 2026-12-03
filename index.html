@@ -6,6 +6,22 @@
   <title>RefManager Pro - Word Add-in</title>
   <link rel="stylesheet" href="https://drahmedlouay.github.io/ref-manager-platform/word-addin/assets/styles.css"/>
   <script src="https://appsforoffice.microsoft.com/lib/1.1/hosted/office.js"></script>
+  <style>
+  .loading {
+    display: inline-block;
+    width: 14px;
+    height: 14px;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    margin-right: 6px;
+    vertical-align: middle;
+  }
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+  </style>
 </head>
 <body>
   <div class="addin-container">
@@ -93,4 +109,209 @@
   <script src="https://appsforoffice.microsoft.com/lib/1.1/hosted/office.js"></script>
   <script src="src/taskpane.js"></script>
 </body>
-</html>
+</html>/**
+ * RefManager Pro - Export to Word (.docx) functionality
+ * Generates a complete .docx with formatted citations and bibliography
+ */
+
+// Load docx.js from CDN
+const docxScript = document.createElement('script');
+docxScript.src = 'https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js';
+docxScript.onload = () => {
+    console.log('docx.js loaded');
+    initExportButton();
+};
+document.head.appendChild(docxScript);
+
+// Also load FileSaver for download
+const fileSaverScript = document.createElement('script');
+fileSaverScript.src = 'https://cdn.jsdelivr.net/npm/file-saver@2.0.5/dist/FileSaver.min.js';
+document.head.appendChild(fileSaverScript);
+
+// Add Export button to header
+function initExportButton() {
+    const headerActions = document.querySelector('.header-actions');
+    if (!headerActions) return;
+
+    const exportBtn = document.createElement('button');
+    exportBtn.id = 'exportDocxBtn';
+    exportBtn.className = 'btn-primary';
+    exportBtn.innerHTML = `
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+        </svg>
+        <span>Export Word</span>
+    `;
+    exportBtn.title = 'Export to Word (.docx)';
+    exportBtn.addEventListener('click', exportToWord);
+    
+    // Insert before the Open Web App button
+    const openWebAppBtn = document.getElementById('openWebAppBtn');
+    if (openWebAppBtn) {
+        headerActions.insertBefore(exportBtn, openWebAppBtn);
+    }
+}
+
+// Export to Word (.docx)
+async function exportToWord() {
+    const { Document, Packer, Paragraph, TextRun, HeadingLevel, AlignmentType, TabStopType, TabStopPosition } = docx;
+    
+    if (!window.references || window.references.length === 0) {
+        showToast('No references to export');
+        return;
+    }
+
+    const style = document.getElementById('styleSelector')?.value || 'APA';
+    
+    // Show loading
+    const btn = document.getElementById('exportDocxBtn');
+    const originalText = btn.innerHTML;
+    btn.innerHTML = '<span class="loading"></span> Exporting...';
+    btn.disabled = true;
+
+    try {
+        const doc = new Document({
+            sections: [{
+                properties: {},
+                children: [
+                    // Title
+                    new Paragraph({
+                        children: [new TextRun({ text: 'Reference List', bold: true, size: 32 })],
+                        alignment: AlignmentType.CENTER,
+                        spacing: { after: 200 }
+                    }),
+                    
+                    // Style info
+                    new Paragraph({
+                        children: [
+                            new TextRun({ text: `Citation Style: ${style}`, italics: true, size: 20, color: '666666' })
+                        ],
+                        spacing: { after: 300 }
+                    }),
+
+                    // References
+                    ...window.references.flatMap((ref, index) => {
+                        const formatted = formatCitation(ref, style, index + 1);
+                        return [
+                            // Reference entry
+                            new Paragraph({
+                                children: [
+                                    new TextRun({ text: `${index + 1}. `, bold: true, size: 22 }),
+                                    new TextRun({ text: formatted.bib, size: 22 })
+                                ],
+                                spacing: { after: 150, line: 276 }
+                            )
+                        ];
+                    }),
+
+                    // In-text citations section
+                    new Paragraph({
+                        children: [new TextRun({ text: 'In-Text Citations', bold: true, size: 28 })],
+                        spacing: { before: 400, after: 200 }
+                    }),
+
+                    ...window.references.flatMap((ref, index) => {
+                        const formatted = formatCitation(ref, window.citationStyle || 'APA', index + 1);
+                        return [
+                            new Paragraph({
+                                children: [
+                                    new TextRun({ text: `[${index + 1}] `, bold: true, size: 22 }),
+                                    new TextRun({ text: formatted.inText, size: 22 })
+                                ],
+                                spacing: { after: 100 }
+                            )
+                        ];
+                    })
+                ]
+            }]
+        });
+
+        const blob = await Packer.toBlob(doc);
+        saveAs(blob, `RefManager_References_${new Date().toISOString().split('T')[0]}.docx`);
+        showToast('Word document exported successfully!');
+        
+    } catch (err) {
+        console.error('Export error:', err);
+        showToast('Export failed: ' + err.message);
+    } finally {
+        const btn = document.getElementById('exportDocxBtn');
+        if (btn) {
+            btn.innerHTML = originalText;
+            btn.disabled = false;
+        }
+    }
+}
+
+// Citation formatting (mirror from taskpane.js)
+function formatCitation(ref, style, indexNumber = 1) {
+    const authors = parseAuthors(ref.authors);
+    const firstAuthorSurname = authors[0]?.split(',')[0]?.trim() || 'Unknown';
+    const year = ref.year || 'n.d.';
+    const title = ref.title || 'Untitled';
+    const journal = ref.journal || '';
+    const vol = ref.volume || '';
+    const issue = ref.issue ? `(${ref.issue})` : '';
+    const pages = ref.pages ? `, ${ref.pages}` : '';
+    const doi = ref.doi ? ` https://doi.org/${ref.doi.replace(/^https?:\/\/doi\.org\//, '')}` : '';
+
+    let inText = '', bib = '';
+
+    switch (style) {
+        case 'IEEE':
+            inText = `[${arguments[2] || 1}]`;
+            bib = `[${arguments[2] || 1}] ${authors.join(', ')}, "${ref.title}," ${journal ? journal + ',' : ''} ${vol ? 'vol. ' + vol + ',' : ''} ${ref.pages ? 'pp. ' + ref.pages + ',' : ''} ${ref.year}.${ref.doi ? ' https://doi.org/' + ref.doi.replace(/^https?:\/\/doi\.org\//, '') : ''}`;
+            break;
+        case 'HARVARD':
+            inText = authors.length > 2 ? `(${authors[0].split(',')[0].trim()} et al., ${ref.year})` :
+                     authors.length === 2 ? `(${authors[0].split(',')[0].trim()} and ${authors[1].split(',')[0].trim()}, ${ref.year})` :
+                     `(${authors[0].split(',')[0].trim()}, ${ref.year})`;
+            bib = `${authors.join(', ')} (${ref.year}) '${ref.title}', ${journal}, ${vol}${ref.issue ? '(' + ref.issue + ')' : ''}${ref.pages ? ', ' + ref.pages : ''}.${ref.doi ? ' https://doi.org/' + ref.doi.replace(/^https?:\/\/doi\.org\//, '') : ''}`;
+            break;
+        case 'CHICAGO':
+            inText = authors.length > 3 ? `(${authors[0].split(',')[0].trim()} et al. ${ref.year})` : `(${authors[0].split(',')[0].trim()} ${ref.year})`;
+            bib = `${authors.join(', ')}. ${ref.year}. "${ref.title}." ${ref.journal} ${vol}${ref.issue ? '(' + ref.issue + ')' : ''}${ref.pages ? ', ' + ref.pages : ''}.${ref.doi ? ' https://doi.org/' + ref.doi.replace(/^https?:\/\/doi\.org\//, '') : ''}`;
+            break;
+        case 'VANCOUVER':
+            inText = `(${arguments[2] || 1})`;
+            bib = `${arguments[2] || 1}. ${authors.join(', ')}. ${title}. ${journal}. ${year};${vol}${issue}:${ref.pages || ''}.${doi}`;
+            break;
+        case 'APA':
+        default:
+            inText = authors.length > 2 ? `(${authors[0].split(',')[0].trim()} et al., ${year})` :
+                     authors.length === 2 ? `(${authors[0].split(',')[0].trim()} & ${authors[1].split(',')[0].trim()}, ${year})` :
+                     `(${authors[0].split(',')[0].trim()}, ${year})`;
+            bib = `${authors.join(', ')} (${year}). ${title}. ${journal ? journal + ',' : ''} ${vol}${issue}${pages}.${doi}`;
+            break;
+    }
+
+    return { inText: inText.replace(/\s+/g, ' ').trim(), bib: bib.replace(/\s+/g, ' ').trim() };
+}
+
+function parseAuthors(authorStr) {
+    return (authorStr || 'Unknown').split(';').map(a => a.trim()).filter(Boolean);
+}
+
+function showToast(message) {
+    let toast = document.getElementById('addinToast');
+    if (!toast) {
+        toast = document.createElement('div');
+        toast.id = 'addinToast';
+        toast.className = 'toast';
+        document.body.appendChild(toast);
+    }
+    toast.textContent = message;
+    toast.classList.add('show');
+    clearTimeout(toast._timeout);
+    toast._timeout = setTimeout(() => toast.classList.remove('show'), 2500);
+}
+
+// Initialize when DOM ready
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => {
+        setTimeout(initExportButton, 100);
+    });
+} else {
+    setTimeout(initExportButton, 100);
+}
