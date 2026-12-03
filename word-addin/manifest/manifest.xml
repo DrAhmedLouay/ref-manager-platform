@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<OfficeApp xmlns="http://schemas.microsoft.com/office/appforoffice/1.1"
+           xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+           xmlns:bt="http://schemas.microsoft.com/office/officeappbasictypes/1.0"
+           xmlns:ov="http://schemas.microsoft.com/office/taskpaneappversionoverrides"
+           xsi:type="TaskPaneApp">
+  <Id>a1b2c3d4-e5f6-7890-abcd-ef1234567890</Id>
+  <Version>1.0.0.0</Version>
+  <ProviderName>DrAhmedLouay</ProviderName>
+  <DefaultLocale>en-US</DefaultLocale>
+  <DisplayName DefaultValue="RefManager Pro"/>
+  <Description DefaultValue="EndNote-style reference manager for Word - Insert citations directly from your library"/>
+  <IconUrl DefaultValue="https://drahmedlouay.github.io/ref-manager-platform/assets/icon-32.png"/>
+  <HighResolutionIconUrl DefaultValue="https://drahmedlouay.github.io/ref-manager-platform/assets/icon-64.png"/>
+  <SupportUrl DefaultValue="https://github.com/DrAhmedLouay/ref-manager-platform"/>
+  <AppDomains>
+    <AppDomain>https://drahmedlouay.github.io</AppDomain>
+  </AppDomains>
+  <Hosts>
+    <Host Name="Document"/>
+  </Hosts>
+  <DefaultSettings>
+    <SourceLocation DefaultValue="https://drahmedlouay.github.io/ref-manager-platform/word-addin/index.html"/>
+  </DefaultSettings>
+  <Permissions>ReadWriteDocument</Permissions>
+  <VersionOverrides xmlns="http://schemas.microsoft.com/office/taskpaneappversionoverrides" xsi:type="VersionOverridesV1_0">
+    <Hosts>
+      <Host xsi:type="DocumentHost">
+        <DesktopFormFactor>
+          <GetStarted>
+            <Title resid="GetStarted.Title"/>
+            <Description resid="GetStarted.Description"/>
+            <LearnMoreUrl resid="GetStarted.LearnMoreUrl"/>
+          </GetStarted>
+          <FunctionFile resid="Commands.Url"/>
+          <ExtensionPoint xsi:type="PrimaryCommandSurface">
+            <CustomTab id="RefManagerTab">
+              <Group id="RefManagerGroup">
+                <Label resid="GroupLabel"/>
+                <Icon>
+                  <bt:Image size="16" resid="Icon.16"/>
+                  <bt:Image size="32" resid="Icon.32"/>
+                  <bt:Image size="80" resid="Icon.80"/>
+                </Icon>
+                <Control xsi:type="Button" id="OpenTaskPane">
+                  <Label resid="OpenTaskPane.Label"/>
+                  <Supertip>
+                    <Title resid="OpenTaskPane.Title"/>
+                    <Description resid="OpenTaskPane.Description"/>
+                  </Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon.16"/>
+                    <bt:Image size="32" resid="Icon.32"/>
+                    <bt:Image size="80" resid="Icon.80"/>
+                  </Icon>
+                  <Action xsi:type="ShowTaskpane">
+                    <TaskpaneId>RefManagerTaskPane</TaskpaneId>
+                    <SourceLocation resid="TaskPane.Url"/>
+                  </Action>
+                </Control>
+                <Control xsi:type="Button" id="InsertCitation">
+                  <Label resid="InsertCitation.Label"/>
+                  <Supertip>
+                    <Title resid="InsertCitation.Title"/>
+                    <Description resid="InsertCitation.Description"/>
+                  </Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon.16"/>
+                    <bt:Image size="32" resid="Icon.32"/>
+                    <bt:Image size="80" resid="Icon.80"/>
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction">
+                    <FunctionName>insertCitationAtCursor</FunctionName>
+                  </Action>
+                </Control>
+                <Control xsi:type="Button" id="RefreshLibrary">
+                  <Label resid="RefreshLibrary.Label"/>
+                  <Supertip>
+                    <Title resid="RefreshLibrary.Title"/>
+                    <Description resid="RefreshLibrary.Description"/>
+                  </Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon.16"/>
+                    <bt:Image size="32" resid="Icon.32"/>
+                    <bt:Image size="80" resid="Icon.80"/>
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction">
+                    <FunctionName>refreshLibrary</FunctionName>
+                  </Action>
+                </Control>
+              </Group>
+            </CustomTab>
+          </ExtensionPoint>
+        </DesktopFormFactor>
+      </Host>
+    </Hosts>
+    <Resources>
+      <bt:Images>
+        <bt:Image id="Icon.16" DefaultValue="https://drahmedlouay.github.io/ref-manager-platform/assets/icon-16.png"/>
+        <bt:Image id="Icon.32" DefaultValue="https://drahmedlouay.github.io/ref-manager-platform/assets/icon-32.png"/>
+        <bt:Image id="Icon.80" DefaultValue="https://drahmedlouay.github.io/ref-manager-platform/assets/icon-80.png"/>
+      </bt:Images>
+      <bt:Urls>
+        <bt:Url id="Commands.Url" DefaultValue="https://drahmedlouay.github.io/ref-manager-platform/word-addin/commands.html"/>
+        <bt:Url id="TaskPane.Url" DefaultValue="https://drahmedlouay.github.io/ref-manager-platform/word-addin/index.html"/>
+        <bt:Url id="GetStarted.LearnMoreUrl" DefaultValue="https://github.com/DrAhmedLouay/ref-manager-platform"/>
+      </bt:Urls>
+      <bt:ShortStrings>
+        <bt:String id="GroupLabel" DefaultValue="RefManager Pro"/>
+        <bt:String id="OpenTaskPane.Label" DefaultValue="Open Library"/>
+        <bt:String id="OpenTaskPane.Title" DefaultValue="Open RefManager Library"/>
+        <bt:String id="OpenTaskPane.Description" DefaultValue="Open the RefManager Pro library side pane"/>
+        <bt:String id="InsertCitation.Label" DefaultValue="Insert Citation"/>
+        <bt:String id="InsertCitation.Title" DefaultValue="Insert Citation at Cursor"/>
+        <bt:String id="InsertCitation.Description" DefaultValue="Insert selected citation at cursor position"/>
+        <bt:String id="RefreshLibrary.Label" DefaultValue="Refresh"/>
+        <bt:String id="RefreshLibrary.Title" DefaultValue="Refresh Library"/>
+        <bt:String id="RefreshLibrary.Description" DefaultValue="Reload references from library"/>
+        <bt:String id="GetStarted.Title" DefaultValue="RefManager Pro"/>
+        <bt:String id="GetStarted.Description" DefaultValue="EndNote-style reference manager for Word"/>
+      </bt:ShortStrings>
+      <bt:LongStrings>
+        <bt:String id="InsertCitation.Description" DefaultValue="Inserts the selected citation at the current cursor position in the document using the selected citation style."/>
+        <bt:String id="RefreshLibrary.Description" DefaultValue="Reloads the reference library from IndexedDB storage."/>
+      </bt:LongStrings>
+    </Resources>
+  </VersionOverrides>
+</OfficeApp>
