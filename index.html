@@ -314,16 +314,16 @@
   </div>
 
   <div class="modal-backdrop" id="wordModal">
-    <div class="modal" style="width:600px;">
+    <div class="modal" style="width:650px;">
       <div style="display:flex;justify-content:space-between;align-items:center;">
         <h3>📄 Import Word Document (.docx)</h3>
         <button onclick="closeModal('wordModal')">✕</button>
       </div>
       <div style="padding:20px 0;">
-        <p>Select a Word document to import and add citations to:</p>
-        <div style="border:2px dashed #cbd5e1;padding:20px;border-radius:8px;text-align:center;cursor:pointer;" onclick="document.getElementById('importWordFile').click()">
+        <p>Select a Word document to import references from:</p>
+        <div style="border:2px dashed #cbd5e1;padding:20px;border-radius:8px;cursor-pointer;" onclick="document.getElementById('importWordFile').click()">
           <div style="font-size:48px;">📄</div>
-          <p style="margin-top:10px;font-weight:600;">Choose Word Document</p>
+          <div style="font-weight:600;margin-top:10px;">Choose Word Document</div>
           <p style="font-size:0.85rem;color:#64748b;">Supports .docx files</p>
         </div>
         <input type="file" id="importWordFile" accept=".docx" style="display:none" onchange="handleWordFileImport(event)" />
@@ -331,10 +331,10 @@
       <div style="margin-top:20px;">
         <h4 style="font-size:0.875rem;color:#475569;">How to use:</h4>
         <ol style="font-size:0.85rem;color:#64748b;line-height:1.6;">
-          <li>Upload a Word document (.docx)</td>
-          <li>Select references to insert into the document</td>
-          <li>Click "Insert Citation" to add citations to the document</td>
-          <li>Click "Export Word" to download the updated document</td>
+          <li>Upload a Word document (.docx) containing references</li>
+          <li>The app will extract authors, title, year, journal, DOI from the document</li>
+          <li>Review and confirm the imported references</li>
+          <li>Click "Insert Citation" to add citations to your document</li>
         </ol>
       </div>
     </div>
@@ -343,7 +343,9 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    // State
+    // ============================================================================
+    // STATE
+    // ============================================================================
     let refs = [];
     let groups = [];
     let currentGroup = 'ALL';
@@ -447,26 +449,23 @@
 
     function renderInspector() {
       const ref = refs.find(r => r.id === selectedRefId);
-      const detailPanel = document.getElementById('previewContent');
-      const noSelectionMsg = document.getElementById('noSelectionMsg');
-
       if (!ref) {
-        previewContent.style.display = 'none';
-        noSelectionMsg.style.display = 'block';
+        document.getElementById('noSelectionMsg').style.display = 'block';
+        document.getElementById('previewContent').style.display = 'none';
         return;
       }
-
-      noSelectionMsg.style.display = 'none';
-      previewContent.style.display = 'flex';
+      document.getElementById('noSelectionMsg').style.display = 'none';
+      document.getElementById('previewContent').style.display = 'flex';
 
       const style = document.getElementById('styleSelector')?.value || 'APA';
       const formatted = formatCitation(ref, style);
 
       document.getElementById('inTextPreview').textContent = formatted.inText;
       document.getElementById('bibPreview').textContent = formatted.bib;
+      document.getElementById('abstractPreview').textContent = ref.abstract || 'لا يوجد ملخص متاح.';
 
       document.getElementById('editType').value = ref.ref_type || 'article';
-      document.getElementById('editAuthors').value = (ref.authors || []).map(a => `${a.last}, ${a.first}`).join('; ');
+      document.getElementById('editAuthors').value = (ref.authors || []).map(a => `${a.last || ''}, ${a.first || ''}`).join('; ');
       document.getElementById('editTitle').value = ref.title || '';
       document.getElementById('editYear').value = ref.year || '';
       document.getElementById('editJournal').value = ref.journal || '';
@@ -499,7 +498,7 @@
       switch (style) {
         case 'APA':
           inText = authors.length > 2 ? `(${authors[0].last || 'Unknown'} et al., ${year})` :
-                   authors.length === 2 ? `(${authors[0].last || 'Unknown'} and ${authors[1].last || 'Unknown'}, ${year})` :
+                   authors.length === 2 ? `(${authors[0].last || 'Unknown'}, ${authors[1].last || 'Unknown'}, ${year})` :
                    `(${authors[0].last || 'Unknown'}, ${year})`;
           bib = `${authors.map(a => `${a.last}, ${a.first}`).join(', ')} (${year}). ${title}. ${journal}.`;
           break;
@@ -518,6 +517,12 @@
         case 'Vancouver':
           inText = `(${index + 1})`;
           bib = `${index + 1}. ${authors.join(', ')}. ${title}. ${journal}. ${year};${vol}${issue}:${ref.pages || ''}.${doi}`;
+          break;
+        default:
+          inText = authors.length > 2 ? `(${authors[0].last || 'Unknown'} et al., ${year})` :
+                   authors.length === 2 ? `(${authors[0].last || 'Unknown'}, ${authors[1].last || 'Unknown'}, ${year})` :
+                   `(${authors[0].last || 'Unknown'}, ${year})`;
+          bib = `${authors.map(a => `${a.last}, ${a.first}`).join(', ')} (${year}). ${title}. ${journal}.`;
           break;
       }
 
@@ -649,13 +654,6 @@
       if (!ref) return;
       const formatted = formatCitation(ref, citationStyle);
       copyCitation(formatted.inText);
-    }
-
-    function switchTab(tabId, btn) {
-      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-      document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
-      btn.classList.add('active');
-      document.getElementById(tabId).classList.add('active');
     }
 
     function openModal(id) {
