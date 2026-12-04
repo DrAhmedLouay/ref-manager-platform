@@ -217,7 +217,7 @@
             <option value="thesis">Thesis / Dissertation</option>
             <option value="webpage">Web Page</option>
           </select>
-          <label>Authors (separated by semicolon ; e.g., Ahmed, A. L.; Alwan, Z.)</label>
+          <label>Authors (use ; between authors, e.g., Ahmed, A. L.; Alwan, Z.)</label>
           <input type="text" id="editAuthors" required />
           <label>Year</label>
           <input type="text" id="editYear" required />
@@ -321,7 +321,7 @@
       </div>
       <div style="padding:20px 0;">
         <p>Select a Word document to import references from:</p>
-        <div style="border:2px dashed #cbd5e1;padding:20px;border-radius:8px;cursor-pointer;" onclick="document.getElementById('importWordFile').click()">
+        <div style="border:2px dashed #cbd5e1;padding:20px;border-radius:8px;cursor:pointer;" onclick="document.getElementById('importWordFile').click()">
           <div style="font-size:48px;">📄</div>
           <div style="font-weight:600;margin-top:10px;">Choose Word Document</div>
           <p style="font-size:0.85rem;color:#64748b;">Supports .docx files</p>
@@ -332,9 +332,9 @@
         <h4 style="font-size:0.875rem;color:#475569;">How to use:</h4>
         <ol style="font-size:0.85rem;color:#64748b;line-height:1.6;">
           <li>Upload a Word document (.docx) containing references</li>
-          <li>The app will extract authors, title, year, journal, DOI from the document</li>
-          <li>Review and confirm the imported references</li>
-          <li>Click "Insert Citation" to add citations to your document</li>
+          <li>The app will extract reference information from the document</li>
+          <li>Select references to insert into your document</li>
+          <li>Click "Export Word (.docx)" to download the updated document</li>
         </ol>
       </div>
     </div>
@@ -343,26 +343,27 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    // ============================================================================
-    // STATE
-    // ============================================================================
+    // State
     let refs = [];
     let groups = [];
     let currentGroup = 'ALL';
     let selectedRefId = null;
     let citationStyle = 'APA';
+    let wordDocumentText = '';
 
     // Initialize
-    async function init() {
-      await loadRefs();
-      await loadGroups();
+    function init() {
+      loadRefs();
+      loadGroups();
       renderGroups();
       renderTable();
       renderInspector();
     }
 
+    // Load references from localStorage
     async function loadRefs() {
-      const refsData = [
+      const saved = localStorage.getItem('refManager_refs');
+      refs = saved ? JSON.parse(saved) : [
         {
           id: 'ref_1',
           ref_type: 'article',
@@ -397,7 +398,6 @@
           files: [],
         },
       ];
-      refs = refsData;
       renderTable();
       renderInspector();
     }
@@ -449,20 +449,23 @@
 
     function renderInspector() {
       const ref = refs.find(r => r.id === selectedRefId);
+      const detailPanel = document.getElementById('previewContent');
+      const noSelectionMsg = document.getElementById('noSelectionMsg');
+
       if (!ref) {
-        document.getElementById('noSelectionMsg').style.display = 'block';
-        document.getElementById('previewContent').style.display = 'none';
+        previewContent.style.display = 'none';
+        noSelectionMsg.style.display = 'block';
         return;
       }
-      document.getElementById('noSelectionMsg').style.display = 'none';
-      document.getElementById('previewContent').style.display = 'flex';
+
+      noSelectionMsg.style.display = 'none';
+      previewContent.style.display = 'flex';
 
       const style = document.getElementById('styleSelector')?.value || 'APA';
       const formatted = formatCitation(ref, style);
 
       document.getElementById('inTextPreview').textContent = formatted.inText;
       document.getElementById('bibPreview').textContent = formatted.bib;
-      document.getElementById('abstractPreview').textContent = ref.abstract || 'لا يوجد ملخص متاح.';
 
       document.getElementById('editType').value = ref.ref_type || 'article';
       document.getElementById('editAuthors').value = (ref.authors || []).map(a => `${a.last || ''}, ${a.first || ''}`).join('; ');
@@ -473,7 +476,6 @@
       document.getElementById('editIssue').value = ref.issue || '';
       document.getElementById('editPages').value = ref.pages || '';
       document.getElementById('editDoi').value = ref.doi || '';
-      document.getElementById('editGroup').value = ref.group || '';
       document.getElementById('editAbstract').value = ref.abstract || '';
     }
 
@@ -519,9 +521,7 @@
           bib = `${index + 1}. ${authors.join(', ')}. ${title}. ${journal}. ${year};${vol}${issue}:${ref.pages || ''}.${doi}`;
           break;
         default:
-          inText = authors.length > 2 ? `(${authors[0].last || 'Unknown'} et al., ${year})` :
-                   authors.length === 2 ? `(${authors[0].last || 'Unknown'}, ${authors[1].last || 'Unknown'}, ${year})` :
-                   `(${authors[0].last || 'Unknown'}, ${year})`;
+          inText = `${authors.map(a => `${a.last}, ${a.first}`).join(', ')} (${year}). ${title}. ${journal}.`;
           bib = `${authors.map(a => `${a.last}, ${a.first}`).join(', ')} (${year}). ${title}. ${journal}.`;
           break;
       }
@@ -543,7 +543,7 @@
         issue: document.getElementById('newIssue').value,
         pages: document.getElementById('newPages').value,
         doi: document.getElementById('newDoi').value,
-        group: document.getElementById('editGroup').value || '',
+        language: document.getElementById('newLanguage').value || 'en',
         created_at: new Date().toISOString(),
         updated_at: new Date().toISOString(),
         is_duplicate: false,
@@ -637,11 +637,6 @@
       });
     }
 
-    function openInsertCitationModal() {
-      openModal('insertCiteModal');
-      renderQuickCiteList();
-    }
-
     function copyCitation(text) {
       navigator.clipboard.writeText(text).then(() => {
         showToast('Citation copied to clipboard');
@@ -654,6 +649,18 @@
       if (!ref) return;
       const formatted = formatCitation(ref, citationStyle);
       copyCitation(formatted.inText);
+    }
+
+    function openInsertCitationModal() {
+      openModal('insertCiteModal');
+      renderQuickCiteList();
+    }
+
+    function switchTab(tabId, btn) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById(tabId).classList.add('active');
     }
 
     function openModal(id) {
@@ -675,6 +682,133 @@
       const div = document.createElement('div');
       div.textContent = text;
       return div.innerHTML;
+    }
+
+    // Word Document Import/Export Functions
+    function importWordFile(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      
+      if (!file.name.endsWith('.docx')) {
+        showToast('Please select a Word document (.docx)');
+        return;
+      }
+      
+      showToast('Loading Word document...');
+      
+      const reader = new FileReader();
+      reader.onload = async function(e) {
+        try {
+          const arrayBuffer = e.target.result;
+          const result = await mammoth.extractRawText({ arrayBuffer });
+          const text = result.value;
+          
+          // Store the document text
+          window.wordDocumentText = text;
+          
+          // Display preview
+          const previewDiv = document.getElementById('wordPreview');
+          if (previewDiv) {
+            previewDiv.innerHTML = `<div style="background: #f8fafc; border: 1px solid #e2e8f0; padding: 15px; border-radius: 6px; max-height: 300px; overflow-y: auto; font-size: 14px; line-height: 1.6;">${text.substring(0, 2000)}${text.length > 2000 ? '... (truncated)' : ''}</div>`;
+          }
+          
+          showToast(`Document loaded: ${file.name}`);
+        } catch (err) {
+          console.error('Word import error:', err);
+          showToast('Error reading Word document');
+        }
+      };
+      
+      reader.readAsArrayBuffer(file);
+    }
+
+    function exportDocx() {
+      if (!window.wordDocumentText || window.wordDocumentText.length === 0) {
+        showToast('Please import a Word document first');
+        return;
+      }
+
+      const refs = window.refs || [];
+      if (refs.length === 0) {
+        showToast('No references to add');
+        return;
+      }
+
+      const style = document.getElementById('styleSelector')?.value || 'APA';
+      
+      const btn = document.getElementById('exportDocxBtn');
+      const originalText = btn.innerHTML;
+      btn.innerHTML = '<span class="loading"></span> Exporting...';
+      btn.disabled = true;
+
+      setTimeout(() => {
+        try {
+          // Create a new document with the Word content
+          const doc = {
+            title: 'Document from RefManager',
+            content: window.wordDocumentText,
+            references: refs,
+            style: citationStyle
+          };
+
+          // Generate download
+          const blob = new Blob([generateDocxContent(doc)], { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `ref-manager-document-${new Date().toISOString().split('T')[0]}.docx`;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          
+          showToast('Word document exported successfully!');
+        } catch (err) {
+          console.error('Export error:', err);
+          showToast('Export failed: ' + err.message);
+        } finally {
+          const btn = document.getElementById('exportDocxBtn');
+          if (btn) {
+            btn.innerHTML = originalText;
+            btn.disabled = false;
+          }
+        }
+      }, 500);
+    }
+
+    function generateDocxContent(doc) {
+      // Generate a simple .docx XML structure
+      const xmlHeader = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+      <w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+        <w:body>`;
+
+      const xmlFooter = `</w:body>
+      </w:document>`;
+
+      // Build content paragraphs
+      let content = '';
+      
+      // Add title
+      content += `<w:p><w:pPr><w:pPr><w:jc w:val="center"/></w:pPr><w:r><w:t>${escapeHtml(doc.title)}</w:t></w:r></w:p>`;
+      
+      // Add document text
+      const lines = doc.content.split('\n');
+      lines.forEach(line => {
+        if (line.trim()) {
+          content += `<w:p><w:pPr><w:jc w:val="left"/></w:pPr><w:r><w:t>${escapeHtml(line)}</w:t></w:r>`;
+        }
+      });
+
+      // Add references
+      content += `<w:p><w:pPr><w:spacing w:before="240" w:after="0"/></w:pPr><w:r><w:t xml:space="preserve">References:</w:t></w:r></w:p>`;
+      
+      refs.forEach(ref => {
+        content += `<w:p><w:pPr><w:ind w:left="240"/></w:pPr><w:r><w:t xml:space="preserve">${escapeHtml(`${ref.authors?.map(a => a.last || '').join(', ')} (${ref.year || 'n.d.').trim()} ${ref.title}. ${ref.journal || ''}.`) </w:t></w:r></w:p>`;
+      });
+
+      content += `</w:body></w:document>`;
+
+      return xmlHeader + content;
     }
 
     // Initialize
