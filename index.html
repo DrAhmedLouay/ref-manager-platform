@@ -16,22 +16,12 @@
       --text-muted: #64748b;
       --accent-green: #059669;
     }
-
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
     body { background: var(--bg-app); color: var(--text-main); height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
-
-    header {
-      background: #0f172a; color: #fff; padding: 10px 18px;
-      display: flex; align-items: center; justify-content: space-between; gap: 12px;
-      border-bottom: 1px solid #334155;
-    }
+    header { background: #0f172a; color: #fff; padding: 10px 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px; border-bottom: 1px solid #334155; }
     .brand { font-weight: 700; font-size: 1.05rem; display: flex; align-items: center; gap: 8px; }
     .toolbar-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    
-    button, select, input {
-      padding: 6px 12px; border-radius: 6px; border: 1px solid var(--border);
-      font-size: 0.85rem; outline: none;
-    }
+    button, select, input { padding: 6px 12px; border-radius: 6px; border: 1px solid var(--border); font-size: 0.85rem; outline: none; }
     button { cursor: pointer; background: #fff; color: var(--text-main); font-weight: 500; transition: 0.15s; }
     button:hover { background: #f1f5f9; }
     button.btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
@@ -39,31 +29,15 @@
     button.btn-cite { background: var(--accent-green); color: #fff; border-color: var(--accent-green); font-weight: 600; }
     button.btn-cite:hover { filter: brightness(0.92); }
 
-    .workspace {
-      display: grid; grid-template-columns: 230px 1fr 400px;
-      flex: 1; overflow: hidden;
-    }
-
-    aside.groups-pane {
-      background: var(--bg-sidebar); color: #e2e8f0; padding: 14px;
-      display: flex; flex-direction: column; gap: 14px; overflow-y: auto;
-    }
+    .workspace { display: grid; grid-template-columns: 230px 1fr 400px; flex: 1; overflow: hidden; }
+    aside.groups-pane { background: var(--bg-sidebar); color: #e2e8f0; padding: 14px; display: flex; flex-direction: column; gap: 14px; overflow-y: auto; }
     .group-title { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: #94a3b8; }
     .group-list { list-style: none; display: flex; flex-direction: column; gap: 4px; }
-    .group-item {
-      padding: 7px 10px; border-radius: 6px; cursor: pointer; font-size: 0.88rem;
-      display: flex; justify-content: space-between; align-items: center;
-    }
+    .group-item { padding: 7px 10px; border-radius: 6px; cursor: pointer; font-size: 0.88rem; display: flex; justify-content: space-between; align-items: center; }
     .group-item:hover, .group-item.active { background: #334155; color: #fff; font-weight: 600; }
 
-    main.list-pane {
-      background: var(--bg-panel); border-right: 1px solid var(--border);
-      display: flex; flex-direction: column; overflow: hidden;
-    }
-    .search-bar {
-      padding: 10px 14px; border-bottom: 1px solid var(--border);
-      display: flex; gap: 8px; background: #f8fafc;
-    }
+    main.list-pane { background: var(--bg-panel); border-right: 1px solid var(--border); display: flex; flex-direction: column; overflow: hidden; }
+    .search-bar { padding: 10px 14px; border-bottom: 1px solid var(--border); display: flex; gap: 8px; background: #f8fafc; }
     .search-bar input { flex: 1; }
     .table-wrap { flex: 1; overflow-y: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
@@ -73,41 +47,24 @@
     tbody tr:hover { background: #eff6ff; }
     tbody tr.selected { background: #dbeafe; }
 
-    section.inspector-pane {
-      background: var(--bg-panel); display: flex; flex-direction: column; overflow: hidden;
-    }
+    section.inspector-pane { background: var(--bg-panel); display: flex; flex-direction: column; overflow: hidden; }
     .tabs { display: flex; border-bottom: 1px solid var(--border); background: #f8fafc; }
-    .tab-btn {
-      flex: 1; padding: 9px; border: none; border-radius: 0; background: transparent;
-      border-bottom: 2px solid transparent; font-weight: 600; color: var(--text-muted);
-    }
+    .tab-btn { flex: 1; padding: 9px; border: none; border-radius: 0; background: transparent; border-bottom: 2px solid transparent; font-weight: 600; color: var(--text-muted); }
     .tab-btn.active { color: var(--primary); border-bottom-color: var(--primary); background: #fff; }
     .tab-content { flex: 1; overflow-y: auto; padding: 14px; display: none; flex-direction: column; gap: 12px; }
     .tab-content.active { display: flex; }
 
-    .citation-box {
-      background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; padding: 10px;
-    }
+    .citation-box { background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; padding: 10px; }
     .citation-box label { font-size: 0.75rem; font-weight: 700; color: var(--text-muted); display: block; margin-bottom: 4px; }
     .citation-text { font-size: 0.86rem; line-height: 1.45; margin-bottom: 8px; user-select: all; }
     .form-grid { display: flex; flex-direction: column; gap: 8px; }
     .form-grid label { font-size: 0.78rem; font-weight: 600; color: var(--text-muted); }
     .form-grid input, .form-grid select, .form-grid textarea { width: 100%; }
 
-    .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55);
-      display: none; align-items: center; justify-content: center; z-index: 50;
-    }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); display: none; align-items: center; justify-content: center; z-index: 50; }
     .modal-backdrop.open { display: flex; }
-    .modal {
-      background: #fff; width: 560px; max-width: 94vw; border-radius: 10px;
-      padding: 18px; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.2);
-      display: flex; flex-direction: column; gap: 12px; max-height: 90vh; overflow-y: auto;
-    }
-    .toast {
-      position: fixed; bottom: 18px; right: 18px; background: #0f172a; color: #fff;
-      padding: 10px 16px; border-radius: 8px; font-size: 0.85rem; display: none; z-index: 100;
-    }
+    .modal { background: #fff; width: 560px; max-width: 94vw; border-radius: 10px; padding: 18px; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.2); display: flex; flex-direction: column; gap: 12px; max-height: 90vh; overflow-y: auto; }
+    .toast { position: fixed; bottom: 18px; right: 18px; background: #0f172a; color: #fff; padding: 10px 16px; border-radius: 8px; font-size: 0.85rem; display: none; z-index: 100; }
   </style>
 </head>
 <body>
@@ -167,13 +124,7 @@
       <div class="table-wrap">
         <table>
           <thead>
-            <tr>
-              <th style="width:28px;">📎</th>
-              <th>Author(s)</th>
-              <th style="width:65px;">Year</th>
-              <th>Title</th>
-              <th>Journal / Publisher</th>
-            </tr>
+            <tr><th style="width:28px;">📎</th><th>Author(s)</th><th style="width:65px;">Year</th><th>Title</th><th>Journal / Publisher</th></tr>
           </thead>
           <tbody id="refTableBody"></tbody>
         </table>
@@ -320,7 +271,7 @@
         <button onclick="closeModal('wordModal')">✕</button>
       </div>
       <div style="padding:20px 0;">
-        <p>Select a Word document to import references from:</p>
+        <p>Select a Word document to import and add citations to:</p>
         <div style="border:2px dashed #cbd5e1;padding:20px;border-radius:8px;cursor:pointer;" onclick="document.getElementById('importWordFile').click()">
           <div style="font-size:48px;">📄</div>
           <div style="font-weight:600;margin-top:10px;">Choose Word Document</div>
@@ -331,7 +282,7 @@
       <div style="margin-top:20px;">
         <h4 style="font-size:0.875rem;color:#475569;">How to use:</h4>
         <ol style="font-size:0.85rem;color:#64748b;line-height:1.6;">
-          <li>Upload a Word document (.docx) containing references</li>
+          <li>Upload a Word document (.docx)</li>
           <li>The app will extract reference information from the document</li>
           <li>Select references to insert into your document</li>
           <li>Click "Export Word (.docx)" to download the updated document</li>
@@ -343,15 +294,12 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    // State
     let refs = [];
     let groups = [];
     let currentGroup = 'ALL';
     let selectedRefId = null;
     let citationStyle = 'APA';
-    let wordDocumentText = '';
 
-    // Initialize
     function init() {
       loadRefs();
       loadGroups();
@@ -360,10 +308,8 @@
       renderInspector();
     }
 
-    // Load references from localStorage
     async function loadRefs() {
-      const saved = localStorage.getItem('refManager_refs');
-      refs = saved ? JSON.parse(saved) : [
+      const refsData = [
         {
           id: 'ref_1',
           ref_type: 'article',
@@ -398,6 +344,7 @@
           files: [],
         },
       ];
+      refs = refsData;
       renderTable();
       renderInspector();
     }
@@ -449,7 +396,7 @@
 
     function renderInspector() {
       const ref = refs.find(r => r.id === selectedRefId);
-      const detailPanel = document.getElementById('previewContent');
+      const previewContent = document.getElementById('previewContent');
       const noSelectionMsg = document.getElementById('noSelectionMsg');
 
       if (!ref) {
@@ -466,7 +413,6 @@
 
       document.getElementById('inTextPreview').textContent = formatted.inText;
       document.getElementById('bibPreview').textContent = formatted.bib;
-
       document.getElementById('editType').value = ref.ref_type || 'article';
       document.getElementById('editAuthors').value = (ref.authors || []).map(a => `${a.last || ''}, ${a.first || ''}`).join('; ');
       document.getElementById('editTitle').value = ref.title || '';
@@ -476,7 +422,6 @@
       document.getElementById('editIssue').value = ref.issue || '';
       document.getElementById('editPages').value = ref.pages || '';
       document.getElementById('editDoi').value = ref.doi || '';
-      document.getElementById('editAbstract').value = ref.abstract || '';
     }
 
     function formatAuthors(authors) {
@@ -521,7 +466,9 @@
           bib = `${index + 1}. ${authors.join(', ')}. ${title}. ${journal}. ${year};${vol}${issue}:${ref.pages || ''}.${doi}`;
           break;
         default:
-          inText = `${authors.map(a => `${a.last}, ${a.first}`).join(', ')} (${year}). ${title}. ${journal}.`;
+          inText = authors.length > 2 ? `(${authors[0].last || 'Unknown'} et al., ${year})` :
+                   authors.length === 2 ? `(${authors[0].last || 'Unknown'}, ${authors[1].last || 'Unknown'}, ${year})` :
+                   `(${authors[0].last || 'Unknown'}, ${year})`;
           bib = `${authors.map(a => `${a.last}, ${a.first}`).join(', ')} (${year}). ${title}. ${journal}.`;
           break;
       }
@@ -543,7 +490,7 @@
         issue: document.getElementById('newIssue').value,
         pages: document.getElementById('newPages').value,
         doi: document.getElementById('newDoi').value,
-        language: document.getElementById('newLanguage').value || 'en',
+        group: document.getElementById('editGroup').value || '',
         created_at: new Date().toISOString(),
         updated_at: new Date().toISOString(),
         is_duplicate: false,
@@ -637,6 +584,11 @@
       });
     }
 
+    function openInsertCitationModal() {
+      openModal('insertCiteModal');
+      renderQuickCiteList();
+    }
+
     function copyCitation(text) {
       navigator.clipboard.writeText(text).then(() => {
         showToast('Citation copied to clipboard');
@@ -651,9 +603,12 @@
       copyCitation(formatted.inText);
     }
 
-    function openInsertCitationModal() {
-      openModal('insertCiteModal');
-      renderQuickCiteList();
+    function copyBibPreview() {
+      if (!selectedRefId) return;
+      const ref = refs.find(r => r.id === selectedRefId);
+      if (!ref) return;
+      const formatted = formatCitation(ref, citationStyle);
+      copyCitation(formatted.bib);
     }
 
     function switchTab(tabId, btn) {
@@ -685,130 +640,101 @@
     }
 
     // Word Document Import/Export Functions
-    function importWordFile(e) {
-      const file = e.target.files[0];
+    function handleWordFileImport(event) {
+      const file = event.target.files[0];
       if (!file) return;
-      
       if (!file.name.endsWith('.docx')) {
-        showToast('Please select a Word document (.docx)');
+        showToast('Please upload a .docx file');
         return;
       }
-      
       showToast('Loading Word document...');
-      
       const reader = new FileReader();
       reader.onload = async function(e) {
         try {
           const arrayBuffer = e.target.result;
           const result = await mammoth.extractRawText({ arrayBuffer });
           const text = result.value;
-          
-          // Store the document text
           window.wordDocumentText = text;
-          
-          // Display preview
           const previewDiv = document.getElementById('wordPreview');
           if (previewDiv) {
-            previewDiv.innerHTML = `<div style="background: #f8fafc; border: 1px solid #e2e8f0; padding: 15px; border-radius: 6px; max-height: 300px; overflow-y: auto; font-size: 14px; line-height: 1.6;">${text.substring(0, 2000)}${text.length > 2000 ? '... (truncated)' : ''}</div>`;
+            previewDiv.innerHTML = `<div style="background: #f8fafc; border: 1px solid #e2e8f0; padding: 15px; border-radius: 6px; max-height: 400px; overflow-y: auto; font-size: 14px; line-height: 1.6;">${text.substring(0, 2000)}${text.length > 2000 ? '... (truncated)' : ''}</div>`;
           }
-          
-          showToast(`Document loaded: ${file.name}`);
-        } catch (err) {
-          console.error('Word import error:', err);
+          showToast('Word document loaded successfully!');
+        } catch (error) {
+          console.error('Word import error:', error);
           showToast('Error reading Word document');
         }
       };
-      
       reader.readAsArrayBuffer(file);
     }
 
-    function exportDocx() {
-      if (!window.wordDocumentText || window.wordDocumentText.length === 0) {
-        showToast('Please import a Word document first');
-        return;
-      }
-
-      const refs = window.refs || [];
-      if (refs.length === 0) {
-        showToast('No references to add');
+    async function exportDocx() {
+      if (!window.wordDocumentText) {
+        showToast('Please upload a Word document first');
         return;
       }
 
       const style = document.getElementById('styleSelector')?.value || 'APA';
-      
       const btn = document.getElementById('exportDocxBtn');
       const originalText = btn.innerHTML;
       btn.innerHTML = '<span class="loading"></span> Exporting...';
       btn.disabled = true;
 
-      setTimeout(() => {
-        try {
-          // Create a new document with the Word content
-          const doc = {
-            title: 'Document from RefManager',
-            content: window.wordDocumentText,
-            references: refs,
-            style: citationStyle
-          };
+      try {
+        const doc = {
+          title: document.getElementById('editTitle')?.value || 'Exported Document',
+          content: window.wordDocumentText,
+          references: refs,
+          style: style
+        };
 
-          // Generate download
-          const blob = new Blob([generateDocxContent(doc)], { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
-          const url = URL.createObjectURL(blob);
-          const a = document.createElement('a');
-          a.href = url;
-          a.download = `ref-manager-document-${new Date().toISOString().split('T')[0]}.docx`;
-          document.body.appendChild(a);
-          a.click();
-          document.body.removeChild(a);
-          URL.revokeObjectURL(url);
-          
-          showToast('Word document exported successfully!');
-        } catch (err) {
-          console.error('Export error:', err);
-          showToast('Export failed: ' + err.message);
-        } finally {
-          const btn = document.getElementById('exportDocxBtn');
-          if (btn) {
-            btn.innerHTML = originalText;
-            btn.disabled = false;
-          }
+        const blob = new Blob([generateDocxContent(doc)], { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `ref-manager-document-${new Date().toISOString().split('T')[0]}.docx`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('Word document exported successfully!');
+      } catch (err) {
+        console.error('Export error:', err);
+        showToast('Export failed: ' + err.message);
+      } finally {
+        const btn = document.getElementById('exportDocxBtn');
+        if (btn) {
+          btn.innerHTML = originalText;
+          btn.disabled = false;
         }
-      }, 500);
+      }
     }
 
     function generateDocxContent(doc) {
-      // Generate a simple .docx XML structure
-      const xmlHeader = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-      <w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
-        <w:body>`;
+      const refsData = doc.references || [];
+      const style = doc.style || 'APA';
 
-      const xmlFooter = `</w:body>
-      </w:document>`;
+      let content = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n`;
+      content += `<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">\n`;
+      content += `  <w:body>\n`;
 
-      // Build content paragraphs
-      let content = '';
-      
-      // Add title
-      content += `<w:p><w:pPr><w:pPr><w:jc w:val="center"/></w:pPr><w:r><w:t>${escapeHtml(doc.title)}</w:t></w:r></w:p>`;
-      
-      // Add document text
-      const lines = doc.content.split('\n');
-      lines.forEach(line => {
-        if (line.trim()) {
-          content += `<w:p><w:pPr><w:jc w:val="left"/></w:pPr><w:r><w:t>${escapeHtml(line)}</w:t></w:r>`;
-        }
+      // Title
+      content += `    <w:p><w:pPr><w:pPr><w:jc w:val="center"/></w:pPr><w:r><w:t>${escapeHtml(doc.title)}</w:t></w:r></w:p>\n`;
+
+      // References section
+      content += `    <w:p><w:pPr><w:pPr><w:spacing w:before="240"/></w:pPr><w:r><w:t xml:space="preserve">References</w:t></w:r></w:p>\n`;
+
+      refs.forEach((r, i) => {
+        const formatted = formatCitation(ref, style);
+        content += `    <w:p><w:pPr><w:pPr><w:spacing w:before="240"/></w:pPr><w:r><w:t xml:space="preserve">${escapeHtml(`[${i + 1}] ${formatted.bib}`)}</w:t></w:r></w:p>\n`;
       });
 
-      // Add references
-      content += `<w:p><w:pPr><w:spacing w:before="240" w:after="0"/></w:pPr><w:r><w:t xml:space="preserve">References:</w:t></w:r></w:p>`;
-      
-      refs.forEach(ref => {
-        content += `<w:p><w:pPr><w:ind w:left="240"/></w:pPr><w:r><w:t xml:space="preserve">${escapeHtml(`${ref.authors?.map(a => a.last || '').join(', ')} (${ref.year || 'n.d.').trim()} ${ref.title}. ${ref.journal || ''}.`) </w:t></w:r></w:p>`;
-      });
+      content += `  </w:body>\n</w:document>`;
+      return content;
+    }
 
-      content += `</w:body></w:document>`;
-
-      return xmlHeader + content;
+    function clearWordContent() {
+      // Implementation depends on your exact DOM structure
     }
 
     // Initialize
