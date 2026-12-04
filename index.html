@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>RefManager Platform</title>
+  <title>RefManager Pro</title>
   <style>
     :root {
       --bg-app: #f3f5f8;
@@ -483,7 +483,7 @@
 
     function formatCitation(ref, style) {
       const authors = ref.authors || [];
-      const firstAuthor = authors[0]?.last || 'Unknown';
+      const last = authors[0]?.last || 'Unknown';
       const year = ref.year || 'n.d.';
       const title = ref.title || 'Untitled';
       const journal = ref.journal || '';
@@ -519,8 +519,6 @@
           break;
         default:
           inText = `${authors.map(a => `${a.last}, ${a.first}`).join(', ')} (${year}). ${title}. ${journal}.`;
-          bib = `${authors.map(a => `${a.last}, ${a.first}`).join(', ')} (${year}). ${title}. ${journal}.`;
-          break;
       }
 
       return { inText: inText.replace(/\s+/g, ' ').trim(), bib: bib.replace(/\s+/g, ' ').trim() };
@@ -681,35 +679,93 @@
       return div.innerHTML;
     }
 
+    // Word Document Import/Export
+    function api_export_ris(refs) {
+      // Simple RIS export
+      let content = '';
+      refs.forEach(r => {
+        content += `TY  - ${ref.ref_type || 'GEN'}\n`;
+        content += `TI  - ${ref.title}\n`;
+        if (ref.authors) ref.authors.forEach(a => content += `AU  - ${a.last}, ${a.first}\n`);
+        if (ref.year) content += `PY  - ${ref.year}\n`;
+        if (ref.journal) content += `JO  - ${ref.journal}\n`;
+        if (ref.volume) content += `VL  - ${ref.volume}\n`;
+        if (ref.issue) content += `IS  - ${ref.issue}\n`;
+        if (ref.pages) content += `SP  - ${ref.pages}\n`;
+        if (ref.doi) content += `DO  - ${ref.doi}\n`;
+        content += `ER  - \n\n`;
+      });
+      return content;
+    }
+
+    function api_export_bibtex(refs) {
+      let content = '';
+      refs.forEach(ref => {
+        content += `@${ref.ref_type || 'article'}{${ref.citation_key || ref.id},\n`;
+        content += `  title = {${ref.title}},\n`;
+        content += `  author = {${ref.authors?.map(a => a.last).join(' and ') || 'Unknown'}},\n`;
+        content += `  year = {${ref.year}},\n`;
+        if (ref.journal) content += `  journal = {${ref.journal}},\n`;
+        if (ref.doi) content += `  doi = {${ref.doi}},\n`;
+        content += `}\n\n`;
+      });
+      return content;
+    }
+
+    function api_export_ris(refs) {
+      let content = '';
+      refs.forEach(r => {
+        content += `TY  - ${r.ref_type || 'GEN'}\n`;
+        content += `TI  - ${r.title}\n`;
+        if (r.authors) r.authors.forEach(a => content += `AU  - ${a.last}, ${a.first}\n`);
+        if (r.year) content += `PY  - ${r.year}\n`;
+        if (r.journal) content += `JO  - ${r.journal}\n`;
+        if (ref.volume) content += `VL  - ${ref.volume}\n`;
+        if (ref.issue) content += `IS  - ${ref.issue}\n`;
+        if (ref.pages) content += `SP  - ${ref.pages}\n`;
+        if (ref.doi) content += `DO  - ${ref.doi}\n`;
+        content += `ER  - \n\n`;
+      });
+      return content;
+    }
+
     // Word Document Import/Export Functions
     function handleWordFileImport(event) {
       const file = event.target.files[0];
       if (!file) return;
+      
       if (!file.name.endsWith('.docx')) {
         showToast('Please upload a .docx file');
         return;
       }
-      showToast('Processing Word document...');
+      
+      showToast('Loading Word document...');
+      
       const reader = new FileReader();
-      reader.onload = function(e) {
+      reader.onload = async function(e) {
         try {
           const arrayBuffer = e.target.result;
           const docxReader = new window.Mammoth.docxReader({ arrayBuffer });
-          docxReader.extractText().then(result => {
-            const text = result.value;
-            window.wordDocumentText = text;
-            const previewDiv = document.getElementById('wordPreview');
-            if (previewDiv) {
-              previewDiv.innerHTML = `<div style="background: #f8fafc; border: 1px solid #e2e8f0; padding: 15px; border-radius: 6px; max-height: 300px; overflow-y: auto; font-size: 14px; line-height: 1.6;">${escapeHtml(text.substring(0, 2000))}${text.length > 2000 ? '... (truncated)' : ''}</div>`;
-            }
-            showToast('Word document loaded successfully!');
-          }).catch(err => {
-            console.error('Word import error:', err);
-            showToast('Error reading Word document');
-          });
-        };
-        reader.readAsArrayBuffer(file);
-      }
+          const result = await docxReader.extractRawText();
+          const text = result.value;
+          
+          // Try to parse references from text
+          const extracted = extractReferencesFromText(text);
+          
+          window.wordDocumentText = text;
+          
+          const previewDiv = document.getElementById('wordPreview');
+          if (previewDiv) {
+            previewDiv.innerHTML = `<div style="background:#f8fafc;border:1px solid #cbd5e1;padding:15px;border-radius:6px;max-height:300px;overflow-y:auto;font-size:13px;line-height:1.6;">${escapeHtml(text.substring(0, 2000))}${text.length > 2000 ? '... (truncated)' : ''}</div>`;
+          }
+          
+          showToast(`Document loaded: ${file.name}`);
+        } catch (err) {
+          console.error('Word import error:', err);
+          showToast('Error reading Word document');
+        }
+      };
+      reader.readAsArrayBuffer(file);
     }
 
     async function exportDocx() {
@@ -717,6 +773,7 @@
         showToast('Please upload a Word document first');
         return;
       }
+
       const btn = document.getElementById('exportDocxBtn');
       const originalText = btn.innerHTML;
       btn.innerHTML = '<span class="loading"></span> Exporting...';
@@ -759,7 +816,7 @@
       content += `    <w:p><w:r><w:t>${escapeHtml(doc.title)}</w:t></w:r>\n`;
       doc.references.forEach(ref => {
         const formatted = formatCitation(ref, doc.style);
-        content += `    <w:p><w:pPr><w:spacing w:before="240"/></w:pPr><w:r><w:t xml:space="preserve">${escapeHtml(formatted.inText)}</w:t></w:r>\n`;
+        content += `    <w:p><w:pPr><w:pPr><w:spacing w:before="240"/></w:pPr><w:r><w:t xml:space="preserve">${escapeHtml(formatted.inText)}</w:t></w:r>\n`;
       });
       content += `  </w:body>\n</w:document>`;
       return content;
