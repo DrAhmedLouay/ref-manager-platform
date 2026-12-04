@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>RefManager Pro</title>
+  <title>RefManager Platform</title>
   <style>
     :root {
       --bg-app: #f3f5f8;
@@ -320,7 +320,7 @@
         <button onclick="closeModal('wordModal')">✕</button>
       </div>
       <div style="padding:20px 0;">
-        <p>Select a Word document to import references from:</p>
+        <p>Select a Word document to import and add citations to:</p>
         <div style="border:2px dashed #cbd5e1;padding:20px;border-radius:8px;cursor:pointer;" onclick="document.getElementById('importWordFile').click()">
           <div style="font-size:48px;">📄</div>
           <div style="font-weight:600;margin-top:10px;">Choose Word Document</div>
@@ -519,6 +519,8 @@
           break;
         default:
           inText = `${authors.map(a => `${a.last}, ${a.first}`).join(', ')} (${year}). ${title}. ${journal}.`;
+          bib = `${authors.map(a => `${a.last}, ${a.first}`).join(', ')} (${year}). ${title}. ${journal}.`;
+          break;
       }
 
       return { inText: inText.replace(/\s+/g, ' ').trim(), bib: bib.replace(/\s+/g, ' ').trim() };
@@ -651,12 +653,6 @@
       copyCitation(formatted.inText);
     }
 
-    function copyCitationToClipboard(text) {
-      navigator.clipboard.writeText(text).then(() => {
-        showToast('Citation copied to clipboard');
-      });
-    }
-
     function switchTab(tabId, btn) {
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
       document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
@@ -685,7 +681,7 @@
       return div.innerHTML;
     }
 
-    // Word Document Import Functionality
+    // Word Document Import/Export Functions
     function handleWordFileImport(event) {
       const file = event.target.files[0];
       if (!file) return;
@@ -693,29 +689,25 @@
         showToast('Please upload a .docx file');
         return;
       }
-      showToast('Reading Word document...');
+      showToast('Processing Word document...');
       const reader = new FileReader();
       reader.onload = function(e) {
-        const arrayBuffer = e.target.result;
-        const docxReader = new window.ZipReader(new Uint8Array(arrayBuffer));
-        docxReader.getEntries().then(entries => {
-          const documentXmlEntry = entries.find(e => e.filename === 'word/document.xml');
-          if (!documentXmlEntry) {
-            showToast('Invalid Word document format');
-            return;
-          }
-          documentXmlEntry.getData(new zip.TextWriter()).then(text => {
+        try {
+          const arrayBuffer = e.target.result;
+          const docxReader = new window.Mammoth.docxReader({ arrayBuffer });
+          docxReader.extractText().then(result => {
+            const text = result.value;
             window.wordDocumentText = text;
             const previewDiv = document.getElementById('wordPreview');
             if (previewDiv) {
-              previewDiv.innerHTML = `<div style="background:#f8fafc;border:1px solid #cbd5e1;padding:20px;border-radius:8px;max-height:300px;overflow-y:auto;font-size:14px;line-height:1.6;">${escapeHtml(text.substring(0, 2000))}${text.length > 2000 ? '... (truncated)' : ''}</div>`;
+              previewDiv.innerHTML = `<div style="background: #f8fafc; border: 1px solid #e2e8f0; padding: 15px; border-radius: 6px; max-height: 300px; overflow-y: auto; font-size: 14px; line-height: 1.6;">${escapeHtml(text.substring(0, 2000))}${text.length > 2000 ? '... (truncated)' : ''}</div>`;
             }
             showToast('Word document loaded successfully!');
           }).catch(err => {
             console.error('Word import error:', err);
             showToast('Error reading Word document');
           });
-        });
+        };
         reader.readAsArrayBuffer(file);
       }
     }
@@ -729,6 +721,7 @@
       const originalText = btn.innerHTML;
       btn.innerHTML = '<span class="loading"></span> Exporting...';
       btn.disabled = true;
+
       try {
         const doc = {
           title: document.getElementById('editTitle')?.value || 'Exported Document',
@@ -736,6 +729,7 @@
           references: refs,
           style: document.getElementById('styleSelector')?.value || 'APA'
         };
+
         const blob = new Blob([generateDocxContent(doc)], { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
@@ -765,7 +759,7 @@
       content += `    <w:p><w:r><w:t>${escapeHtml(doc.title)}</w:t></w:r>\n`;
       doc.references.forEach(ref => {
         const formatted = formatCitation(ref, doc.style);
-        content += `    <w:p><w:r><w:t xml:space="preserve">${escapeHtml(formatted.inText)}</w:t></w:r>\n`;
+        content += `    <w:p><w:pPr><w:spacing w:before="240"/></w:pPr><w:r><w:t xml:space="preserve">${escapeHtml(formatted.inText)}</w:t></w:r>\n`;
       });
       content += `  </w:body>\n</w:document>`;
       return content;
